@@ -6,13 +6,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -53,12 +55,12 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     floatingActionButton = {
                         if (currentRoute == "/entries") {
-                            FloatingActionButton(
+                            SmallFloatingActionButton(
                                 onClick = { navController.navigate("/entries/add") },
                                 modifier = Modifier.scale(1.0f)
                             ) {
                                 Icon(
-                                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                                    imageVector = Icons.Default.Add,
                                     contentDescription = "Add Entry"
                                 )
                             }
@@ -71,13 +73,12 @@ class MainActivity : ComponentActivity() {
                         startDestination = "/login"
                     ) {
                         composable(route = "/login") {
+                            val uiState by pinViewModel.uiState.collectAsState()
+
                             PinLockScreen(
-                                pinViewModel = pinViewModel,
-                                onUnlock = {
-                                    navController.navigate("/entries") {
-                                        popUpTo("/login") { inclusive = true }
-                                    }
-                                }
+                                state = uiState,
+                                onDigitClick = { digit -> pinViewModel.onDigitEntered(digit) },
+                                onDeleteClick = { pinViewModel.onDelete() }
                             )
                         }
                         composable(route = "/entries") {
@@ -122,5 +123,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        pinViewModel.lockSession()
     }
 }
