@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import pl.edu.pja.kdudek.diaryapp.data.DiaryRepository
 import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
@@ -17,7 +18,7 @@ class DiaryAddViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<DiaryAddState>(DiaryAddState.Idle)
-    val state: StateFlow<DiaryAddState> = _state
+    val state: StateFlow<DiaryAddState> = _state.asStateFlow()
 
     fun resetState() {
         _state.value = DiaryAddState.Idle
@@ -35,7 +36,7 @@ class DiaryAddViewModel @Inject constructor(
             try {
                 repository.addEntry(newEntry)
                 // On success, we could update state or simply navigate away in the UI.
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // TODO: Handle error (e.g., show a Toast or set an error state)
             }
         }

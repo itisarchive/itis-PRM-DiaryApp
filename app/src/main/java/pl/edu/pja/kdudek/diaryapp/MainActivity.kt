@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallFloatingActionButton
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -73,12 +72,13 @@ class MainActivity : ComponentActivity() {
                         startDestination = "/login"
                     ) {
                         composable(route = "/login") {
-                            val uiState by pinViewModel.uiState.collectAsState()
-
                             PinLockScreen(
-                                state = uiState,
-                                onDigitClick = { digit -> pinViewModel.onDigitEntered(digit) },
-                                onDeleteClick = { pinViewModel.onDelete() }
+                                viewModel = pinViewModel,
+                                onUnlock = {
+                                    navController.navigate("/entries") {
+                                        popUpTo("/login") { inclusive = true }
+                                    }
+                                }
                             )
                         }
                         composable(route = "/entries") {
@@ -125,8 +125,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onStop() {
-        super.onStop()
+    override fun onPause() {
         pinViewModel.lockSession()
+        super.onPause()
     }
 }
