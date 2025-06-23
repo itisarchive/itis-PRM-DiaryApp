@@ -4,44 +4,123 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import dagger.hilt.android.AndroidEntryPoint
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
+import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryAddScreen
+import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryEditScreen
+import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryListScreen
+import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryMapScreen
+import pl.edu.pja.kdudek.diaryapp.ui.view.PinLockScreen
+import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryAddViewModel
+import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryEditViewModel
+import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryListViewModel
+import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryMapViewModel
+import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PinViewModel
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    private val pinViewModel: PinViewModel by viewModels()
+    private val listViewModel: DiaryListViewModel by viewModels()
+    private val addViewModel: DiaryAddViewModel by viewModels()
+    private val editViewModel: DiaryEditViewModel by viewModels()
+    private val mapViewModel: DiaryMapViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             DiaryAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                val navController = rememberNavController()
+                val backStackEntry by navController.currentBackStackEntryAsState()
+                val currentRoute = backStackEntry?.destination?.route
+
+                Scaffold(
+                    floatingActionButton = {
+                        if (currentRoute == "/entries") {
+                            FloatingActionButton(
+                                onClick = { navController.navigate("/entries/add") },
+                                modifier = Modifier.scale(1.0f)
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                                    contentDescription = "Add Entry"
+                                )
+                            }
+                        }
+                    }
+                ) { innerPadding ->
+                    NavHost(
+                        modifier = Modifier.padding(innerPadding),
+                        navController = navController,
+                        startDestination = "/login"
+                    ) {
+                        composable(route = "/login") {
+                            PinLockScreen(
+                                pinViewModel = pinViewModel,
+                                onUnlock = {
+                                    navController.navigate("/entries") {
+                                        popUpTo("/login") { inclusive = true }
+                                    }
+                                }
+                            )
+                        }
+                        composable(route = "/entries") {
+                            DiaryListScreen(
+                                listViewModel = listViewModel,
+                                onEntryClick = { entry ->
+                                    navController.navigate("/entries/edit/${entry.id}")
+                                }
+                            )
+                        }
+                        composable(route = "/entries/add") {
+                            DiaryAddScreen(
+                                addViewModel = addViewModel,
+                                onEntryAdded = {
+                                    navController.popBackStack(
+                                        route = "/entries",
+                                        inclusive = false
+                                    )
+                                }
+                            )
+                        }
+                        composable(
+                            route = "/entries/edit/{id}",
+                            arguments = listOf(navArgument("id") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val entryId = backStackEntry.arguments?.getString("id") ?: ""
+                            DiaryEditScreen(
+                                editViewModel = editViewModel,
+                                entryId = entryId,
+                                onEntrySavedOrDeleted = {
+                                    navController.popBackStack(
+                                        route = "/entries",
+                                        inclusive = false
+                                    )
+                                }
+                            )
+                        }
+                        composable(route = "/entries/map") {
+                            DiaryMapScreen(mapViewModel = mapViewModel)
+                        }
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    DiaryAppTheme {
-        Greeting("Android")
     }
 }
