@@ -2,6 +2,7 @@ package pl.edu.pja.kdudek.diaryapp.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.util.Log
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,10 @@ class DiaryEditViewModel @Inject constructor(
     private val repository: DiaryRepository
 ) : ViewModel() {
 
+    private companion object {
+        const val TAG = "DiaryEditViewModel"
+    }
+
     private val _state = MutableStateFlow<DiaryEditState>(DiaryEditState.Loading)
     val state: StateFlow<DiaryEditState> = _state
 
@@ -30,7 +35,8 @@ class DiaryEditViewModel @Inject constructor(
                 } else {
                     throw Exception("Entry not found")
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to load diary entry", e)
                 _state.update {
                     DiaryEditState.Data(
                         entry = DiaryEntry(
@@ -56,7 +62,8 @@ class DiaryEditViewModel @Inject constructor(
                 audioUri = updatedAudioUri
             )
             repository.updateEntry(updatedEntry)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to save diary entry", e)
             _state.update {
                 DiaryEditState.Data(
                     entry = current,
@@ -70,7 +77,8 @@ class DiaryEditViewModel @Inject constructor(
         val currentId = (_state.value as? DiaryEditState.Data)?.entry?.id ?: return
         try {
             repository.deleteEntry(currentId)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to delete diary entry", e)
             _state.update {
                 DiaryEditState.Data(
                     entry = (_state.value as DiaryEditState.Data).entry,

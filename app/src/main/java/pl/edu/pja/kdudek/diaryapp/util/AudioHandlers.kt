@@ -6,10 +6,13 @@ import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.widget.Toast
+import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import java.io.File
+
+private const val TAG = "AudioHandlers"
 
 fun startRecording(
     context: Context,
@@ -46,7 +49,8 @@ fun startRecording(
             onMediaRecorderChange(recorder)
             onAudioUriChange(File(outputFile.absolutePath).toUri().toString())
             onIsRecordingChange(true)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to start recording", e)
             Toast.makeText(
                 context,
                 "Failed to start recording. Please try again.",
@@ -74,7 +78,9 @@ fun playRecording(
             prepareAsync()
         }
         onMediaPlayerChange(player)
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        Log.e(TAG, "Failed to play recording", e)
+    }
     }
 }
 
@@ -90,7 +96,8 @@ fun deleteRecording(
     mediaRecorder?.let {
         try {
             it.stop()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to stop and release recorder", e)
         }
         it.release()
     }
@@ -117,7 +124,8 @@ fun stopRecording(
     mediaRecorder?.apply {
         try {
             stop()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to stop recording", e)
             Toast.makeText(
                 context,
                 "Failed to stop recording. Please try again.",
