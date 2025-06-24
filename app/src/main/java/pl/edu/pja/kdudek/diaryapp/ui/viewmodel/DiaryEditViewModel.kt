@@ -45,41 +45,37 @@ class DiaryEditViewModel @Inject constructor(
         }
     }
 
-    fun saveEntry(updatedTitle: String, updatedContent: String, updatedAudioUri: String?) {
+    suspend fun saveEntry(updatedTitle: String, updatedContent: String, updatedAudioUri: String?) {
         val current = (_state.value as? DiaryEditState.Data)?.entry ?: return
         _state.value = DiaryEditState.Loading
-        viewModelScope.launch {
-            try {
-                val updatedEntry = current.copy(
-                    title = updatedTitle,
-                    content = updatedContent,
-                    date = System.currentTimeMillis(),
-                    audioUri = updatedAudioUri
+        try {
+            val updatedEntry = current.copy(
+                title = updatedTitle,
+                content = updatedContent,
+                date = System.currentTimeMillis(),
+                audioUri = updatedAudioUri
+            )
+            repository.updateEntry(updatedEntry)
+        } catch (_: Exception) {
+            _state.update {
+                DiaryEditState.Data(
+                    entry = current,
+                    errorMessage = "Failed to save entry. Please try again."
                 )
-                repository.updateEntry(updatedEntry)
-            } catch (_: Exception) {
-                _state.update {
-                    DiaryEditState.Data(
-                        entry = current,
-                        errorMessage = "Failed to save entry. Please try again."
-                    )
-                }
             }
         }
     }
 
-    fun deleteEntry() {
-        viewModelScope.launch {
-            val currentId = (_state.value as? DiaryEditState.Data)?.entry?.id ?: return@launch
-            try {
-                repository.deleteEntry(currentId)
-            } catch (_: Exception) {
-                _state.update {
-                    DiaryEditState.Data(
-                        entry = (_state.value as DiaryEditState.Data).entry,
-                        errorMessage = "Failed to delete entry. Please try again."
-                    )
-                }
+    suspend fun deleteEntry() {
+        val currentId = (_state.value as? DiaryEditState.Data)?.entry?.id ?: return
+        try {
+            repository.deleteEntry(currentId)
+        } catch (_: Exception) {
+            _state.update {
+                DiaryEditState.Data(
+                    entry = (_state.value as DiaryEditState.Data).entry,
+                    errorMessage = "Failed to delete entry. Please try again."
+                )
             }
         }
     }
