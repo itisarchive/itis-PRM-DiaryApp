@@ -64,8 +64,8 @@ fun DiaryEditScreen(
                         onEntrySavedOrDeleted()
                     }
                 },
-                initialLatitude = entry.latitude,
-                initialLongitude = entry.longitude
+                latitude = entry.latitude,
+                longitude = entry.longitude
             )
         }
 
@@ -83,8 +83,8 @@ fun DiaryEntryEditForm(
     submitButtonText: String,
     onSubmit: (String, String, String?) -> Unit,
     onDelete: () -> Unit,
-    initialLatitude: Double? = null,
-    initialLongitude: Double? = null
+    latitude: Double? = null,
+    longitude: Double? = null
 ) {
     DiaryEntryForm(
         initialTitle = initialTitle,
@@ -100,8 +100,8 @@ fun DiaryEntryEditForm(
                 Text("Delete")
             }
         },
-        initialLatitude = initialLatitude,
-        initialLongitude = initialLongitude,
+        latitude = latitude,
+        longitude = longitude,
         isEdit = true
     )
 }
@@ -123,7 +123,9 @@ fun DiaryEditScreenPreview() {
             initialAudioUri = sampleEntry.audioUri,
             submitButtonText = "Save",
             onSubmit = { _, _, _ -> },
-            onDelete = {}
+            onDelete = {},
+            latitude = sampleEntry.latitude,
+            longitude = sampleEntry.longitude
         )
     }
 }
