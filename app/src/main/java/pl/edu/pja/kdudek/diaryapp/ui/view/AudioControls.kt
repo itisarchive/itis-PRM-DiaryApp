@@ -1,8 +1,9 @@
 package pl.edu.pja.kdudek.diaryapp.ui.view
 
+import android.media.MediaPlayer
+import android.media.MediaRecorder
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Mic
@@ -14,13 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import pl.edu.pja.kdudek.diaryapp.audio.deleteRecording
 import pl.edu.pja.kdudek.diaryapp.audio.playRecording
 import pl.edu.pja.kdudek.diaryapp.audio.startRecording
 import pl.edu.pja.kdudek.diaryapp.audio.stopRecording
-import android.media.MediaRecorder
-import android.media.MediaPlayer
+import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 
 @Composable
 internal fun AudioControls(
@@ -35,57 +35,94 @@ internal fun AudioControls(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         if (!isRecording) {
             if (audioUri == null) {
-                Button(onClick = {
-                    startRecording(
-                        context = context,
-                        onMediaRecorderChange = onMediaRecorderChange,
-                        onAudioUriChange = onAudioUriChange,
-                        onIsRecordingChange = onIsRecordingChange
+                Button(
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        startRecording(
+                            context = context,
+                            onMediaRecorderChange = onMediaRecorderChange,
+                            onAudioUriChange = onAudioUriChange,
+                            onIsRecordingChange = onIsRecordingChange
+                        )
+                    }) {
+                    Icon(
+                        imageVector = Icons.Filled.Mic,
+                        contentDescription = "Start Recording"
                     )
-                }) {
-                    Icon(imageVector = Icons.Filled.Mic, contentDescription = "Start Recording")
                 }
             } else {
-                Button(onClick = {
-                    playRecording(
-                        context = context,
-                        audioUri = audioUri,
-                        currentPlayer = mediaPlayer,
-                        onMediaPlayerChange = onMediaPlayerChange
+                Button(
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        playRecording(
+                            context = context,
+                            audioUri = audioUri,
+                            currentPlayer = mediaPlayer,
+                            onMediaPlayerChange = onMediaPlayerChange
+                        )
+                    }) {
+                    Icon(
+                        imageVector = Icons.Filled.PlayArrow,
+                        contentDescription = "Play Recording"
                     )
-                }) {
-                    Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = "Play Recording")
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = {
-                    deleteRecording(
-                        mediaRecorder = mediaRecorder,
-                        onMediaRecorderChange = onMediaRecorderChange,
-                        mediaPlayer = mediaPlayer,
-                        onMediaPlayerChange = onMediaPlayerChange,
-                        audioUri = audioUri,
-                        onAudioUriChange = onAudioUriChange,
-                        onIsRecordingChange = onIsRecordingChange
+                Spacer(modifier = Modifier.weight(0.1f))
+                Button(
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        deleteRecording(
+                            mediaRecorder = mediaRecorder,
+                            onMediaRecorderChange = onMediaRecorderChange,
+                            mediaPlayer = mediaPlayer,
+                            onMediaPlayerChange = onMediaPlayerChange,
+                            audioUri = audioUri,
+                            onAudioUriChange = onAudioUriChange,
+                            onIsRecordingChange = onIsRecordingChange
+                        )
+                    }) {
+                    Icon(
+                        imageVector = Icons.Filled.Delete,
+                        contentDescription = "Delete Recording"
                     )
-                }) {
-                    Icon(imageVector = Icons.Filled.Delete, contentDescription = "Delete Recording")
                 }
             }
         } else {
-            Button(onClick = {
-                stopRecording(
-                    context = context,
-                    mediaRecorder = mediaRecorder,
-                    onMediaRecorderChange = onMediaRecorderChange,
-                    onIsRecordingChange = onIsRecordingChange
+            Button(
+                modifier = Modifier.weight(1f),
+                onClick = {
+                    stopRecording(
+                        context = context,
+                        mediaRecorder = mediaRecorder,
+                        onMediaRecorderChange = onMediaRecorderChange,
+                        onIsRecordingChange = onIsRecordingChange
+                    )
+                }) {
+                Icon(
+                    imageVector = Icons.Filled.Stop,
+                    contentDescription = "Stop Recording"
                 )
-            }) {
-                Icon(imageVector = Icons.Filled.Stop, contentDescription = "Stop Recording")
             }
         }
     }
 }
 
+@Preview(showBackground = true)
+@Composable
+fun AudioControlsPreview() {
+    DiaryAppTheme {
+        AudioControls(
+            audioUri = "dummy_audio_uri",
+            onAudioUriChange = {},
+            isRecording = false,
+            onIsRecordingChange = {},
+            mediaRecorder = null,
+            onMediaRecorderChange = {},
+            mediaPlayer = null,
+            onMediaPlayerChange = {}
+        )
+    }
+}

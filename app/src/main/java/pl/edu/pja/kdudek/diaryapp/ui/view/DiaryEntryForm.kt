@@ -19,13 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 
 @Composable
 internal fun DiaryEntryForm(
@@ -42,7 +38,6 @@ internal fun DiaryEntryForm(
     var isRecording by remember { mutableStateOf(false) }
     var mediaRecorder by remember { mutableStateOf<MediaRecorder?>(null) }
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
-    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -66,7 +61,7 @@ internal fun DiaryEntryForm(
                 .fillMaxWidth()
                 .weight(1f)
         )
-
+        Spacer(modifier = Modifier.height(8.dp))
         AudioControls(
             audioUri = audioUri,
             onAudioUriChange = { audioUri = it },
@@ -91,15 +86,6 @@ internal fun DiaryEntryForm(
     }
 }
 
-fun Context.findActivity(): Activity {
-    var ctx = this
-    while (ctx is ContextWrapper) {
-        if (ctx is Activity) return ctx
-        ctx = ctx.baseContext
-    }
-    throw IllegalStateException("Permissions should be requested in an Activity context")
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun DiaryEntryFormPreview() {
@@ -107,6 +93,7 @@ private fun DiaryEntryFormPreview() {
         DiaryEntryForm(
             initialTitle = "Sample Title",
             initialContent = "This is a sample content for the diary entry.",
+            initialAudioUri = "dummy_audio_uri",
             submitButtonText = "Save",
             onSubmit = { _, _, _ -> }
         )

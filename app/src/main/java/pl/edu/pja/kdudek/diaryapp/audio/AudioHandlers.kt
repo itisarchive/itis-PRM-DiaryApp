@@ -1,7 +1,9 @@
 package pl.edu.pja.kdudek.diaryapp.audio
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.media.MediaRecorder
@@ -9,7 +11,6 @@ import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
-import pl.edu.pja.kdudek.diaryapp.ui.view.findActivity
 import java.io.File
 
 fun startRecording(
@@ -19,12 +20,22 @@ fun startRecording(
     onIsRecordingChange: (Boolean) -> Unit
 ) {
     val permission = Manifest.permission.RECORD_AUDIO
-    if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
+    if (ContextCompat.checkSelfPermission(
+            context,
+            permission
+        ) != PackageManager.PERMISSION_GRANTED
+    ) {
         ActivityCompat.requestPermissions(context.findActivity(), arrayOf(permission), 0)
     }
-    if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
+    if (ContextCompat.checkSelfPermission(
+            context,
+            permission
+        ) == PackageManager.PERMISSION_GRANTED
+    ) {
         try {
-            val outputFile = File(context.cacheDir, "audio_temp_${'$'}{System.currentTimeMillis()}.m4a")
+            val outputFile =
+                File(context.cacheDir, "audio_temp_${'$'}{System.currentTimeMillis()}.m4a")
+
             @Suppress("DEPRECATION")
             val recorder = MediaRecorder().apply {
                 setAudioSource(MediaRecorder.AudioSource.MIC)
@@ -38,7 +49,11 @@ fun startRecording(
             onAudioUriChange(File(outputFile.absolutePath).toUri().toString())
             onIsRecordingChange(true)
         } catch (_: Exception) {
-            Toast.makeText(context, "Failed to start recording. Please try again.", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                context,
+                "Failed to start recording. Please try again.",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 }
@@ -105,7 +120,11 @@ fun stopRecording(
         try {
             stop()
         } catch (_: Exception) {
-            Toast.makeText(context, "Failed to stop recording. Please try again.", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                context,
+                "Failed to stop recording. Please try again.",
+                Toast.LENGTH_LONG
+            ).show()
         }
         release()
     }
@@ -113,3 +132,11 @@ fun stopRecording(
     onIsRecordingChange(false)
 }
 
+private fun Context.findActivity(): Activity {
+    var ctx = this
+    while (ctx is ContextWrapper) {
+        if (ctx is Activity) return ctx
+        ctx = ctx.baseContext
+    }
+    throw IllegalStateException("Permissions should be requested in an Activity context")
+}

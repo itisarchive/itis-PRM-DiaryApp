@@ -107,6 +107,7 @@ fun DiaryEditScreenPreview() {
         id = "42",
         title = "Sample Entry",
         content = "This is an example diary entry.",
+        audioUri = "dummy_audio_uri",
         photoUri = null
     )
     DiaryAppTheme {
