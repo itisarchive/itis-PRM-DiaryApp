@@ -64,4 +64,6 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.security.crypto)
     implementation(libs.androidx.material.icons.extended)
+    implementation(libs.kotlinx.coroutines.play.services)
+
 }

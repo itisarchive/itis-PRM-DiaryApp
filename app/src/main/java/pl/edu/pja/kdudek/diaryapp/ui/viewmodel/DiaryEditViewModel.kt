@@ -28,10 +28,9 @@ class DiaryEditViewModel @Inject constructor(
                 if (entry != null) {
                     _state.update { DiaryEditState.Data(entry) }
                 } else {
-                    // Entry not found, handle gracefully (could set an Error state and navigate up)
                     _state.update { DiaryEditState.Data(DiaryEntry(id = entryId, title = "", content = "")) }
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // TODO: Handle errors (e.g., set Error state)
                 _state.update { DiaryEditState.Data(DiaryEntry(id = entryId, title = "", content = "")) }
             }

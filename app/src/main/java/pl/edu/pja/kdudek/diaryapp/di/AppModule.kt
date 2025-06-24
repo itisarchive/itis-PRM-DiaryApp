@@ -2,6 +2,7 @@ package pl.edu.pja.kdudek.diaryapp.di
 
 import android.content.Context
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.storage.FirebaseStorage
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,8 +26,17 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideDiaryRepository(db: FirebaseFirestore): DiaryRepository {
-        return DiaryRepositoryImpl(db)
+    fun provideFirebaseStorage(): FirebaseStorage {
+        return FirebaseStorage.getInstance()
+    }
+
+    @Provides
+    @Singleton
+    fun provideDiaryRepository(
+        db: FirebaseFirestore,
+        storage: FirebaseStorage
+    ): DiaryRepository {
+        return DiaryRepositoryImpl(db, storage)
     }
 
     @Provides
