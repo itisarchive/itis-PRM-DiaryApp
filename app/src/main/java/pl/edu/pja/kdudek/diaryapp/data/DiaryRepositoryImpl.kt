@@ -48,6 +48,9 @@ class DiaryRepositoryImpl @Inject constructor(
 
     override suspend fun updateEntry(entry: DiaryEntry) {
         val docRef = db.collection("entries").document(entry.id)
+        val existingSnapshot = docRef.get().await()
+        val existingEntry = existingSnapshot.toObject(DiaryEntry::class.java)
+
         var updatedEntry = entry
         entry.photoUri?.let { photo ->
             if (!photo.startsWith("http")) {
@@ -57,12 +60,21 @@ class DiaryRepositoryImpl @Inject constructor(
                 updatedEntry = updatedEntry.copy(photoUri = downloadUrl.toString())
             }
         }
-        entry.audioUri?.let { audio ->
-            if (!audio.startsWith("http")) {
-                val audioRef = storage.reference.child("audio/${entry.id}.m4a")
-                audioRef.putFile(audio.toUri()).await()
-                val downloadUrl = audioRef.downloadUrl.await()
-                updatedEntry = updatedEntry.copy(audioUri = downloadUrl.toString())
+        if (entry.audioUri == null) {
+            existingEntry?.audioUri?.let { url ->
+                try {
+                    storage.getReferenceFromUrl(url).delete().await()
+                } catch (_: Exception) {
+                }
+            }
+        } else {
+            entry.audioUri?.let { audio ->
+                if (!audio.startsWith("http")) {
+                    val audioRef = storage.reference.child("audio/${entry.id}.m4a")
+                    audioRef.putFile(audio.toUri()).await()
+                    val downloadUrl = audioRef.downloadUrl.await()
+                    updatedEntry = updatedEntry.copy(audioUri = downloadUrl.toString())
+                }
             }
         }
         docRef.set(updatedEntry).await()
