@@ -46,9 +46,9 @@ class DiaryEditViewModel @Inject constructor(
     }
 
     fun saveEntry(updatedTitle: String, updatedContent: String, updatedAudioUri: String?) {
+        val current = (_state.value as? DiaryEditState.Data)?.entry ?: return
         _state.value = DiaryEditState.Loading
         viewModelScope.launch {
-            val current = (_state.value as? DiaryEditState.Data)?.entry ?: return@launch
             try {
                 val updatedEntry = current.copy(
                     title = updatedTitle,
