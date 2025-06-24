@@ -34,10 +34,6 @@ fun DiaryListScreen(
     val state by listViewModel.state.collectAsState()
     val context = LocalContext.current
 
-    LaunchedEffect(Unit) {
-        listViewModel.loadEntries()
-    }
-
     LaunchedEffect(state) {
         if (state is DiaryListState.Data && (state as DiaryListState.Data).errorMessage != null) {
             Toast.makeText(context, (state as DiaryListState.Data).errorMessage, Toast.LENGTH_LONG)
