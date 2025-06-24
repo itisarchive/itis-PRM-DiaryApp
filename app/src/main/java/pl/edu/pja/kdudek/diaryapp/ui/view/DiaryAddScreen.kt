@@ -1,5 +1,6 @@
 package pl.edu.pja.kdudek.diaryapp.ui.view
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -8,9 +9,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.launch
-import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddState
+import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryAddViewModel
 
@@ -21,24 +23,31 @@ fun DiaryAddScreen(
 ) {
     val state by addViewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         addViewModel.resetState()
     }
 
-    when (state) {
-        DiaryAddState.Idle -> {
+    LaunchedEffect(state.errorMessage) {
+        if (state.errorMessage != null) {
+            Toast.makeText(context, state.errorMessage, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    when (state.mode) {
+        DiaryAddMode.Idle -> {
             DiaryAddForm(
-                onSubmit = { title, content ->
+                onSubmit = { title, content, audioUri ->
                     scope.launch {
-                        addViewModel.addEntry(title, content)
+                        addViewModel.addEntry(title, content, audioUri)
                         onEntryAdded()
                     }
                 }
             )
         }
 
-        DiaryAddState.Loading -> {
+        DiaryAddMode.Loading -> {
             LoadingView()
         }
     }
@@ -46,19 +55,21 @@ fun DiaryAddScreen(
 
 @Composable
 private fun DiaryAddForm(
-    onSubmit: (String, String) -> Unit
+    onSubmit: (String, String, String?) -> Unit
 ) {
     var title by remember { mutableStateOf("") }
     var content by remember { mutableStateOf("") }
+    var audioUri by remember { mutableStateOf<String?>(null) }
 
     DiaryEntryForm(
         initialTitle = title,
         initialContent = content,
         submitButtonText = "Add",
-        onSubmit = { newTitle, newContent ->
+        onSubmit = { newTitle, newContent, newAudioUri ->
             title = newTitle
             content = newContent
-            onSubmit(title, content)
+            audioUri = newAudioUri
+            onSubmit(title, content, audioUri)
         }
     )
 }
@@ -68,7 +79,7 @@ private fun DiaryAddForm(
 fun DiaryAddScreenPreview() {
     DiaryAppTheme {
         DiaryAddForm(
-            onSubmit = { _, _ -> }
+            onSubmit = { _, _, _ -> }
         )
     }
 }

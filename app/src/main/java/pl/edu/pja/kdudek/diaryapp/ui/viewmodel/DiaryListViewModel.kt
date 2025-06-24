@@ -29,9 +29,13 @@ class DiaryListViewModel @Inject constructor(
             try {
                 val entries = repository.getAllEntries()
                 _state.update { DiaryListState.Data(entries) }
-            } catch (e: Exception) {
-                // TODO: Handle errors (e.g., set an Error state or retry)
-                _state.update { DiaryListState.Data(emptyList()) } 
+            } catch (_: Exception) {
+                _state.update {
+                    DiaryListState.Data(
+                        entries = emptyList(),
+                        errorMessage = "Failed to load entries. Please try again."
+                    )
+                }
             }
         }
     }

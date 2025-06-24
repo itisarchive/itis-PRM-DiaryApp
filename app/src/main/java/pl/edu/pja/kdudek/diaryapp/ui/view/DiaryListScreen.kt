@@ -1,5 +1,6 @@
 package pl.edu.pja.kdudek.diaryapp.ui.view
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -30,9 +32,17 @@ fun DiaryListScreen(
     onEntryClick: (DiaryEntry) -> Unit
 ) {
     val state by listViewModel.state.collectAsState()
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         listViewModel.loadEntries()
+    }
+
+    LaunchedEffect(state) {
+        if (state is DiaryListState.Data && (state as DiaryListState.Data).errorMessage != null) {
+            Toast.makeText(context, (state as DiaryListState.Data).errorMessage, Toast.LENGTH_LONG)
+                .show()
+        }
     }
 
     when (state) {
@@ -47,6 +57,7 @@ fun DiaryListScreen(
                 }
             }
         }
+
         DiaryListState.Loading -> {
             LoadingView()
         }

@@ -1,5 +1,6 @@
 package pl.edu.pja.kdudek.diaryapp.ui.view
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
@@ -9,6 +10,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryMapState
@@ -20,9 +22,16 @@ fun DiaryMapScreen(
     mapViewModel: DiaryMapViewModel
 ) {
     val state by mapViewModel.state.collectAsState()
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         mapViewModel.loadEntries()
+    }
+
+    LaunchedEffect(state) {
+        if (state is DiaryMapState.Data && (state as DiaryMapState.Data).errorMessage != null) {
+            Toast.makeText(context, (state as DiaryMapState.Data).errorMessage, Toast.LENGTH_LONG).show()
+        }
     }
 
     when (state) {

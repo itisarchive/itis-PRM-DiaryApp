@@ -8,8 +8,7 @@ sealed interface DiaryEditState {
 
     @Stable
     data class Data(
-        val entry: DiaryEntry
+        val entry: DiaryEntry,
+        val errorMessage: String? = null
     ) : DiaryEditState
-
-    // Could add: object Error : DiaryEditState (e.g., if load or save fails)
 }

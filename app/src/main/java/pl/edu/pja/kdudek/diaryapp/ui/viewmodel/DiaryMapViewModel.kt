@@ -24,12 +24,15 @@ class DiaryMapViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val allEntries = repository.getAllEntries()
-                // Filter entries that have location data
                 val locEntries = allEntries.filter { it.latitude != null && it.longitude != null }
                 _state.update { DiaryMapState.Data(locEntries) }
-            } catch (e: Exception) {
-                // TODO: handle error (set Error state if defined)
-                _state.update { DiaryMapState.Data(emptyList()) }
+            } catch (_: Exception) {
+                _state.update {
+                    DiaryMapState.Data(
+                        entries = emptyList(),
+                        errorMessage = "Failed to load entries. Please try again."
+                    )
+                }
             }
         }
     }

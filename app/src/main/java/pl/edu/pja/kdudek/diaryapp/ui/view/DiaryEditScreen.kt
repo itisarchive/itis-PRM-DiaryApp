@@ -1,5 +1,6 @@
 package pl.edu.pja.kdudek.diaryapp.ui.view
 
+import android.widget.Toast
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.launch
 import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
@@ -27,9 +29,17 @@ fun DiaryEditScreen(
 ) {
     val state by editViewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     LaunchedEffect(entryId) {
         editViewModel.loadEntry(entryId)
+    }
+
+    LaunchedEffect(state) {
+        if (state is DiaryEditState.Data && (state as DiaryEditState.Data).errorMessage != null) {
+            Toast.makeText(context, (state as DiaryEditState.Data).errorMessage, Toast.LENGTH_LONG)
+                .show()
+        }
     }
 
     when (state) {
@@ -40,10 +50,11 @@ fun DiaryEditScreen(
             DiaryEntryEditForm(
                 initialTitle = title,
                 initialContent = content,
+                initialAudioUri = entry.audioUri,
                 submitButtonText = "Save",
-                onSubmit = { newTitle, newContent ->
+                onSubmit = { newTitle, newContent, newAudioUri ->
                     scope.launch {
-                        editViewModel.saveEntry(newTitle, newContent)
+                        editViewModel.saveEntry(newTitle, newContent, newAudioUri)
                         onEntrySavedOrDeleted()
                     }
                 },
@@ -66,13 +77,15 @@ fun DiaryEditScreen(
 fun DiaryEntryEditForm(
     initialTitle: String,
     initialContent: String,
+    initialAudioUri: String?,
     submitButtonText: String,
-    onSubmit: (String, String) -> Unit,
+    onSubmit: (String, String, String?) -> Unit,
     onDelete: () -> Unit
 ) {
     DiaryEntryForm(
         initialTitle = initialTitle,
         initialContent = initialContent,
+        initialAudioUri = initialAudioUri,
         submitButtonText = submitButtonText,
         onSubmit = onSubmit
     ) {
@@ -100,8 +113,9 @@ fun DiaryEditScreenPreview() {
         DiaryEntryEditForm(
             initialTitle = sampleEntry.title,
             initialContent = sampleEntry.content,
+            initialAudioUri = sampleEntry.audioUri,
             submitButtonText = "Save",
-            onSubmit = { _, _ -> },
+            onSubmit = { _, _, _ -> },
             onDelete = {}
         )
     }

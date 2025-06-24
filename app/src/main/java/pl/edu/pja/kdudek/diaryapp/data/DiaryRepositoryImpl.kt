@@ -38,7 +38,7 @@ class DiaryRepositoryImpl @Inject constructor(
             entryToSave = entryToSave.copy(photoUri = downloadUrl.toString())
         }
         entry.audioUri?.let { localAudioUri ->
-            val audioRef = storage.reference.child("audio/${newId}.mp3")
+            val audioRef = storage.reference.child("audio/${newId}.m4a")
             audioRef.putFile(localAudioUri.toUri()).await()
             val downloadUrl = audioRef.downloadUrl.await()
             entryToSave = entryToSave.copy(audioUri = downloadUrl.toString())
@@ -59,7 +59,7 @@ class DiaryRepositoryImpl @Inject constructor(
         }
         entry.audioUri?.let { audio ->
             if (!audio.startsWith("http")) {
-                val audioRef = storage.reference.child("audio/${entry.id}.mp3")
+                val audioRef = storage.reference.child("audio/${entry.id}.m4a")
                 audioRef.putFile(audio.toUri()).await()
                 val downloadUrl = audioRef.downloadUrl.await()
                 updatedEntry = updatedEntry.copy(audioUri = downloadUrl.toString())

@@ -8,8 +8,7 @@ sealed interface DiaryMapState {
 
     @Stable
     data class Data(
-        val entries: List<DiaryEntry>
+        val entries: List<DiaryEntry>,
+        val errorMessage: String? = null
     ) : DiaryMapState
-
-    // Optionally: object Error : DiaryMapState
 }

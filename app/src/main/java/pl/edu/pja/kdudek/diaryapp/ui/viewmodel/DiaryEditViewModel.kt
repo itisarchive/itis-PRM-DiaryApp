@@ -28,28 +28,41 @@ class DiaryEditViewModel @Inject constructor(
                 if (entry != null) {
                     _state.update { DiaryEditState.Data(entry) }
                 } else {
-                    _state.update { DiaryEditState.Data(DiaryEntry(id = entryId, title = "", content = "")) }
+                    throw Exception("Entry not found")
                 }
             } catch (_: Exception) {
-                // TODO: Handle errors (e.g., set Error state)
-                _state.update { DiaryEditState.Data(DiaryEntry(id = entryId, title = "", content = "")) }
+                _state.update {
+                    DiaryEditState.Data(
+                        entry = DiaryEntry(
+                            id = entryId,
+                            title = "",
+                            content = ""
+                        ),
+                        errorMessage = "Failed to load entry. Please try again."
+                    )
+                }
             }
         }
     }
 
-    fun saveEntry(updatedTitle: String, updatedContent: String) {
-        // Optionally show a loading state while saving
+    fun saveEntry(updatedTitle: String, updatedContent: String, updatedAudioUri: String?) {
         _state.value = DiaryEditState.Loading
         viewModelScope.launch {
-            val current = (_state.value as? DiaryEditState.Data)?.entry
-            if (current != null) {
-                try {
-                    val updatedEntry = current.copy(title = updatedTitle, content = updatedContent, date = System.currentTimeMillis())
-                    repository.updateEntry(updatedEntry)
-                    // On success, navigate back (UI will handle the navigation)
-                } catch (e: Exception) {
-                    // TODO: handle save error (perhaps revert to Data state with old entry)
-                    _state.update { DiaryEditState.Data(current) }
+            val current = (_state.value as? DiaryEditState.Data)?.entry ?: return@launch
+            try {
+                val updatedEntry = current.copy(
+                    title = updatedTitle,
+                    content = updatedContent,
+                    date = System.currentTimeMillis(),
+                    audioUri = updatedAudioUri
+                )
+                repository.updateEntry(updatedEntry)
+            } catch (_: Exception) {
+                _state.update {
+                    DiaryEditState.Data(
+                        entry = current,
+                        errorMessage = "Failed to save entry. Please try again."
+                    )
                 }
             }
         }
@@ -60,9 +73,13 @@ class DiaryEditViewModel @Inject constructor(
             val currentId = (_state.value as? DiaryEditState.Data)?.entry?.id ?: return@launch
             try {
                 repository.deleteEntry(currentId)
-                // On success, UI will navigate away (e.g., back to list)
-            } catch (e: Exception) {
-                // TODO: handle delete error (e.g., show message)
+            } catch (_: Exception) {
+                _state.update {
+                    DiaryEditState.Data(
+                        entry = (_state.value as DiaryEditState.Data).entry,
+                        errorMessage = "Failed to delete entry. Please try again."
+                    )
+                }
             }
         }
     }
