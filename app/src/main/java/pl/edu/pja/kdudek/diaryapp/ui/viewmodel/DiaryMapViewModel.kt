@@ -6,6 +6,7 @@ import android.util.Log
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.edu.pja.kdudek.diaryapp.data.DiaryRepository
@@ -22,7 +23,7 @@ class DiaryMapViewModel @Inject constructor(
     }
 
     private val _state = MutableStateFlow<DiaryMapState>(DiaryMapState.Loading)
-    val state: StateFlow<DiaryMapState> = _state
+    val state: StateFlow<DiaryMapState> = _state.asStateFlow()
 
     fun loadEntries() {
         _state.value = DiaryMapState.Loading
