@@ -39,13 +39,13 @@ fun DiaryMapScreen(
         }
     }
 
-    MapBox(
+    EntriesMap(
         state = state
     )
 }
 
 @Composable
-fun MapBox(
+fun EntriesMap(
     state: DiaryMapState,
 ) {
     when (state) {
@@ -92,7 +92,7 @@ fun MapBox(
 
 @Preview(showBackground = true)
 @Composable
-fun MapBoxPreview() {
+fun EntriesMapPreview() {
     val sampleEntries = listOf(
         DiaryEntry(
             id = "1",
@@ -110,7 +110,7 @@ fun MapBoxPreview() {
         )
     )
     DiaryAppTheme {
-        MapBox(
+        EntriesMap(
             state = DiaryMapState.Data(sampleEntries, null)
         )
     }
