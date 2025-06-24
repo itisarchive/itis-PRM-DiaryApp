@@ -1,9 +1,7 @@
-package pl.edu.pja.kdudek.diaryapp.audio
+package pl.edu.pja.kdudek.diaryapp.util
 
 import android.Manifest
-import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.media.MediaRecorder
@@ -130,13 +128,4 @@ fun stopRecording(
     }
     onMediaRecorderChange(null)
     onIsRecordingChange(false)
-}
-
-private fun Context.findActivity(): Activity {
-    var ctx = this
-    while (ctx is ContextWrapper) {
-        if (ctx is Activity) return ctx
-        ctx = ctx.baseContext
-    }
-    throw IllegalStateException("Permissions should be requested in an Activity context")
 }

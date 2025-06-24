@@ -1,17 +1,21 @@
 package pl.edu.pja.kdudek.diaryapp.ui.view
 
 import android.widget.Toast
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryMapState
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
@@ -30,18 +34,53 @@ fun DiaryMapScreen(
 
     LaunchedEffect(state) {
         if (state is DiaryMapState.Data && (state as DiaryMapState.Data).errorMessage != null) {
-            Toast.makeText(context, (state as DiaryMapState.Data).errorMessage, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, (state as DiaryMapState.Data).errorMessage, Toast.LENGTH_LONG)
+                .show()
         }
     }
 
+    MapBox(
+        state = state
+    )
+}
+
+@Composable
+fun MapBox(
+    state: DiaryMapState,
+) {
     when (state) {
         is DiaryMapState.Data -> {
-            val entries = (state as DiaryMapState.Data).entries
-            Box(
+            val entries = state.entries
+
+            val cameraPositionState = rememberCameraPositionState {
+                if (entries.isNotEmpty()) {
+                    val first = entries.first()
+                    position = CameraPosition.fromLatLngZoom(
+                        LatLng(first.latitude!!, first.longitude!!),
+                        12f
+                    )
+                }
+            }
+
+            GoogleMap(
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                cameraPositionState = cameraPositionState,
+                uiSettings = MapUiSettings(zoomControlsEnabled = true)
             ) {
-                Text(text = "Map showing ${entries.size} entries (to be implemented)")
+                entries.forEach { entry ->
+                    if (entry.latitude != null && entry.longitude != null) {
+                        Marker(
+                            state = rememberUpdatedMarkerState(
+                                position = LatLng(
+                                    entry.latitude,
+                                    entry.longitude
+                                )
+                            ),
+                            title = entry.title,
+                            snippet = entry.content.take(30)
+                        )
+                    }
+                }
             }
         }
 
@@ -53,7 +92,7 @@ fun DiaryMapScreen(
 
 @Preview(showBackground = true)
 @Composable
-fun DiaryMapScreenPreview() {
+fun MapBoxPreview() {
     val sampleEntries = listOf(
         DiaryEntry(
             id = "1",
@@ -71,8 +110,8 @@ fun DiaryMapScreenPreview() {
         )
     )
     DiaryAppTheme {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text = "Map showing ${sampleEntries.size} entries (preview)")
-        }
+        MapBox(
+            state = DiaryMapState.Data(sampleEntries, null)
+        )
     }
 }

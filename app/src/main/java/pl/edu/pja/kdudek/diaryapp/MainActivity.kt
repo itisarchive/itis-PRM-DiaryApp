@@ -26,6 +26,7 @@ import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryAddScreen
 import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryEditScreen
 import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryListScreen
 import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryMapScreen
+import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryTopBar
 import pl.edu.pja.kdudek.diaryapp.ui.view.PinLockScreen
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryAddViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryEditViewModel
@@ -52,6 +53,11 @@ class MainActivity : ComponentActivity() {
                 val currentRoute = backStackEntry?.destination?.route
 
                 Scaffold(
+                    topBar = {
+                        if (currentRoute == "/entries") {
+                            DiaryTopBar(onMapClick = { navController.navigate("/entries/map") })
+                        }
+                    },
                     floatingActionButton = {
                         if (currentRoute == "/entries") {
                             SmallFloatingActionButton(

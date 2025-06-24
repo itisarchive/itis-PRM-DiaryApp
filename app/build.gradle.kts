@@ -62,8 +62,8 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
-    implementation(libs.androidx.security.crypto)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.kotlinx.coroutines.play.services)
-
+    implementation(libs.maps.compose)
+    implementation(libs.play.services.location)
 }

@@ -63,7 +63,9 @@ fun DiaryEditScreen(
                         editViewModel.deleteEntry()
                         onEntrySavedOrDeleted()
                     }
-                }
+                },
+                initialLatitude = entry.latitude,
+                initialLongitude = entry.longitude
             )
         }
 
@@ -80,24 +82,28 @@ fun DiaryEntryEditForm(
     initialAudioUri: String?,
     submitButtonText: String,
     onSubmit: (String, String, String?) -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    initialLatitude: Double? = null,
+    initialLongitude: Double? = null
 ) {
     DiaryEntryForm(
         initialTitle = initialTitle,
         initialContent = initialContent,
         initialAudioUri = initialAudioUri,
         submitButtonText = submitButtonText,
-        onSubmit = onSubmit
-    ) {
-        Button(
-            onClick = { onDelete() },
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error
-            )
-        ) {
-            Text("Delete")
-        }
-    }
+        onSubmit = onSubmit,
+        extraButtons = {
+            Button(
+                onClick = { onDelete() },
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+            ) {
+                Text("Delete")
+            }
+        },
+        initialLatitude = initialLatitude,
+        initialLongitude = initialLongitude,
+        isEdit = true
+    )
 }
 
 @Preview(showBackground = true)

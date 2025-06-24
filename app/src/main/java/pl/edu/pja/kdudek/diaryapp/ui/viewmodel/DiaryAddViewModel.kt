@@ -27,13 +27,21 @@ class DiaryAddViewModel @Inject constructor(
         _state.value = DiaryAddState(mode = Idle)
     }
 
-    fun addEntry(title: String, content: String, audioUri: String? = null) {
+    fun addEntry(
+        title: String,
+        content: String,
+        audioUri: String? = null,
+        latitude: Double? = null,
+        longitude: Double? = null
+    ) {
         _state.value = DiaryAddState(mode = DiaryAddMode.Loading)
         viewModelScope.launch {
             val newEntry = DiaryEntry(
                 title = title,
                 content = content,
-                audioUri = audioUri,
+                latitude = latitude,
+                longitude = longitude,
+                audioUri = audioUri
             )
             try {
                 repository.addEntry(newEntry)

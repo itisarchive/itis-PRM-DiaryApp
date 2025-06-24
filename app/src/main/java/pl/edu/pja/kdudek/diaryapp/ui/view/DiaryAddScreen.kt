@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryAddViewModel
+import pl.edu.pja.kdudek.diaryapp.util.getGeoLocation
 
 @Composable
 fun DiaryAddScreen(
@@ -40,7 +41,10 @@ fun DiaryAddScreen(
             DiaryAddForm(
                 onSubmit = { title, content, audioUri ->
                     scope.launch {
-                        addViewModel.addEntry(title, content, audioUri)
+                        val latLng = getGeoLocation(context)
+                        val lat = latLng?.latitude ?: 0.0
+                        val lon = latLng?.longitude ?: 0.0
+                        addViewModel.addEntry(title, content, audioUri, lat, lon)
                         onEntryAdded()
                     }
                 }

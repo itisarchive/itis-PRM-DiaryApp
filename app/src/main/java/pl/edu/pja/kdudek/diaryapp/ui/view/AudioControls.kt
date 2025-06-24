@@ -16,10 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import pl.edu.pja.kdudek.diaryapp.audio.deleteRecording
-import pl.edu.pja.kdudek.diaryapp.audio.playRecording
-import pl.edu.pja.kdudek.diaryapp.audio.startRecording
-import pl.edu.pja.kdudek.diaryapp.audio.stopRecording
+import pl.edu.pja.kdudek.diaryapp.util.deleteRecording
+import pl.edu.pja.kdudek.diaryapp.util.playRecording
+import pl.edu.pja.kdudek.diaryapp.util.startRecording
+import pl.edu.pja.kdudek.diaryapp.util.stopRecording
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 
 @Composable
