@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.google.android.gms.maps.model.LatLng
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.launch
@@ -25,9 +26,11 @@ fun DiaryAddScreen(
     val state by addViewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    var currentLocation by remember { mutableStateOf<LatLng?>(null) }
 
     LaunchedEffect(Unit) {
         addViewModel.resetState()
+        currentLocation = getGeoLocation(context)
     }
 
     LaunchedEffect(state.errorMessage) {
@@ -39,12 +42,17 @@ fun DiaryAddScreen(
     when (state.mode) {
         DiaryAddMode.Idle -> {
             DiaryAddForm(
+                latitude = currentLocation?.latitude,
+                longitude = currentLocation?.longitude,
                 onSubmit = { title, content, audioUri ->
                     scope.launch {
-                        val latLng = getGeoLocation(context)
-                        val lat = latLng?.latitude ?: 0.0
-                        val lon = latLng?.longitude ?: 0.0
-                        addViewModel.addEntry(title, content, audioUri, lat, lon)
+                        addViewModel.addEntry(
+                            title,
+                            content,
+                            audioUri,
+                            currentLocation?.latitude,
+                            currentLocation?.longitude
+                        )
                         onEntryAdded()
                     }
                 }
@@ -59,6 +67,8 @@ fun DiaryAddScreen(
 
 @Composable
 private fun DiaryAddForm(
+    latitude: Double?,
+    longitude: Double?,
     onSubmit: (String, String, String?) -> Unit
 ) {
     var title by remember { mutableStateOf("") }
@@ -74,7 +84,9 @@ private fun DiaryAddForm(
             content = newContent
             audioUri = newAudioUri
             onSubmit(title, content, audioUri)
-        }
+        },
+        latitude = latitude,
+        longitude = longitude
     )
 }
 
@@ -83,6 +95,8 @@ private fun DiaryAddForm(
 fun DiaryAddScreenPreview() {
     DiaryAppTheme {
         DiaryAddForm(
+            latitude = 52.0,
+            longitude = 21.0,
             onSubmit = { _, _, _ -> }
         )
     }
