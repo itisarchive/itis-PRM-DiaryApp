@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Camera
 import androidx.compose.material3.Button
@@ -73,7 +75,8 @@ internal fun DiaryEntryForm(
     Column(
         modifier = Modifier
             .padding(16.dp)
-            .fillMaxSize()
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
     ) {
         OutlinedTextField(
             value = title,
@@ -88,9 +91,8 @@ internal fun DiaryEntryForm(
             value = content,
             onValueChange = { content = it },
             label = { Text(stringResource(id = R.string.content_label)) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 3
         )
         Spacer(modifier = Modifier.height(8.dp))
         AudioControls(
