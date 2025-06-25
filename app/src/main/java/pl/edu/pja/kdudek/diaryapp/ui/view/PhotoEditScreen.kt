@@ -7,14 +7,32 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Camera
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,9 +53,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import java.io.File
+import androidx.core.net.toUri
 import pl.edu.pja.kdudek.diaryapp.ui.state.PhotoEditState
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PhotoEditViewModel
+import java.io.File
 
 @Composable
 fun PhotoEditScreen(
@@ -48,7 +67,7 @@ fun PhotoEditScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
-    var photoUri by remember { mutableStateOf<Uri?>(initialUri) }
+    var photoUri by remember { mutableStateOf(initialUri) }
     val cameraLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
             if (success && photoUri != null) {
@@ -65,13 +84,11 @@ fun PhotoEditScreen(
             Text(text = "Brak zdjęcia. Zrób zdjęcie, aby kontynuować.")
             Spacer(modifier = Modifier.height(16.dp))
             Button(onClick = {
-                val tempFile = File.createTempFile("photo_", ".jpg", context.cacheDir)
-                photoUri = FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.provider",
-                    tempFile
-                )
-                cameraLauncher.launch(photoUri)
+                val tempFile =
+                    File(context.cacheDir, "photo_${'$'}{System.currentTimeMillis()}.jpg")
+                photoUri =
+                    FileProvider.getUriForFile(context, "${context.packageName}.provider", tempFile)
+                cameraLauncher.launch(File(tempFile.absolutePath).toUri())
             }) {
                 Icon(imageVector = Icons.Default.Camera, contentDescription = "Zrób zdjęcie")
                 Text(text = " Zrób zdjęcie")
@@ -122,10 +139,14 @@ fun PhotoEditScreen(
                                     .pointerInput(data.currentColor, data.currentStrokeWidth) {
                                         detectDragGestures(
                                             onDragStart = { offset ->
-                                                currentPath = Path().apply { moveTo(offset.x, offset.y) }
+                                                currentPath =
+                                                    Path().apply { moveTo(offset.x, offset.y) }
                                             },
                                             onDrag = { change, _ ->
-                                                currentPath?.lineTo(change.position.x, change.position.y)
+                                                currentPath?.lineTo(
+                                                    change.position.x,
+                                                    change.position.y
+                                                )
                                                 change.consume()
                                             },
                                             onDragEnd = {
@@ -165,7 +186,12 @@ fun PhotoEditScreen(
                             modifier = Modifier.padding(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            listOf(Color.Black, Color.Red, Color.Green, Color.Blue).forEach { color ->
+                            listOf(
+                                Color.Black,
+                                Color.Red,
+                                Color.Green,
+                                Color.Blue
+                            ).forEach { color ->
                                 IconButton(onClick = { viewModel.setColor(color) }) {
                                     Icon(
                                         imageVector = Icons.Filled.Circle,
@@ -190,7 +216,10 @@ fun PhotoEditScreen(
                                 )
                             }
                             IconButton(onClick = { viewModel.clearAll() }) {
-                                Icon(imageVector = Icons.Default.Delete, contentDescription = "Wyczyść")
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "Wyczyść"
+                                )
                             }
                         }
                     }
