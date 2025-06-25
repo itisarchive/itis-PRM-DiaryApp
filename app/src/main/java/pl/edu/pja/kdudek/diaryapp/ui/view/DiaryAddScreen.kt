@@ -25,7 +25,8 @@ import pl.edu.pja.kdudek.diaryapp.util.getGeoLocation
 @Composable
 fun DiaryAddScreen(
     addViewModel: DiaryAddViewModel,
-    onEntryAdded: () -> Unit
+    onEntryAdded: () -> Unit,
+    onPhotoClick: () -> Unit
 ) {
     val state by addViewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -59,18 +60,20 @@ fun DiaryAddScreen(
             DiaryAddForm(
                 latitude = currentLocation?.latitude,
                 longitude = currentLocation?.longitude,
-                onSubmit = { title, content, audioUri ->
+                onSubmit = { title, content, audioUri, photoUri ->
                     scope.launch {
                         addViewModel.addEntry(
-                            title,
-                            content,
-                            audioUri,
-                            currentLocation?.latitude,
-                            currentLocation?.longitude
+                            title = title,
+                            content = content,
+                            audioUri = audioUri,
+                            photoUri = photoUri,
+                            latitude = currentLocation?.latitude,
+                            longitude = currentLocation?.longitude
                         )
                         onEntryAdded()
                     }
-                }
+                },
+                onPhotoClick = onPhotoClick
             )
         }
 
@@ -84,22 +87,26 @@ fun DiaryAddScreen(
 private fun DiaryAddForm(
     latitude: Double?,
     longitude: Double?,
-    onSubmit: (String, String, String?) -> Unit
+    onSubmit: (String, String, String?, String?) -> Unit,
+    onPhotoClick: () -> Unit
 ) {
     var title by remember { mutableStateOf("") }
     var content by remember { mutableStateOf("") }
     var audioUri by remember { mutableStateOf<String?>(null) }
+    var photoUri by remember { mutableStateOf<String?>(null) }
 
     DiaryEntryForm(
         initialTitle = title,
         initialContent = content,
         submitButtonText = stringResource(id = R.string.add),
-        onSubmit = { newTitle, newContent, newAudioUri ->
+        onSubmit = { newTitle, newContent, newAudioUri, newPhotoUri ->
             title = newTitle
             content = newContent
             audioUri = newAudioUri
-            onSubmit(title, content, audioUri)
+            photoUri = newPhotoUri
+            onSubmit(title, content, audioUri, photoUri)
         },
+        onPhotoClick = { onPhotoClick() },
         latitude = latitude,
         longitude = longitude
     )
@@ -112,7 +119,8 @@ fun DiaryAddScreenPreview() {
         DiaryAddForm(
             latitude = 52.0,
             longitude = 21.0,
-            onSubmit = { _, _, _ -> }
+            onSubmit = { _, _, _, _ -> },
+            onPhotoClick = { }
         )
     }
 }

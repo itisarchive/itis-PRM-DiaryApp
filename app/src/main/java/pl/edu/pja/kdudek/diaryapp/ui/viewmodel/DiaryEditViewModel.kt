@@ -50,7 +50,12 @@ class DiaryEditViewModel @Inject constructor(
         }
     }
 
-    suspend fun saveEntry(updatedTitle: String, updatedContent: String, updatedAudioUri: String?) {
+    suspend fun saveEntry(
+        updatedTitle: String,
+        updatedContent: String,
+        updatedAudioUri: String?,
+        updatedPhotoUri: String?,
+    ) {
         val current = (_state.value as? DiaryEditState.Data)?.entry ?: return
         _state.value = DiaryEditState.Loading
         try {
@@ -58,7 +63,8 @@ class DiaryEditViewModel @Inject constructor(
                 title = updatedTitle,
                 content = updatedContent,
                 date = System.currentTimeMillis(),
-                audioUri = updatedAudioUri
+                audioUri = updatedAudioUri,
+                photoUri = updatedPhotoUri
             )
             repository.updateEntry(updatedEntry)
         } catch (e: Exception) {

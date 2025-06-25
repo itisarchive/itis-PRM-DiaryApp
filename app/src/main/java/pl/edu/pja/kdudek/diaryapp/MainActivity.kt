@@ -104,7 +104,8 @@ class MainActivity : ComponentActivity() {
                                         route = "/entries",
                                         inclusive = false
                                     )
-                                }
+                                },
+                                onPhotoClick = { navController.navigate("/entries/photoEdit") }
                             )
                         }
                         composable(
@@ -120,7 +121,8 @@ class MainActivity : ComponentActivity() {
                                         route = "/entries",
                                         inclusive = false
                                     )
-                                }
+                                },
+                                onPhotoClick = { navController.navigate("/entries/photoEdit") }
                             )
                         }
                         composable(route = "/entries/map") {

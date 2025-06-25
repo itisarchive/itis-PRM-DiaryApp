@@ -32,6 +32,7 @@ class DiaryAddViewModel @Inject constructor(
         title: String,
         content: String,
         audioUri: String? = null,
+        photoUri: String? = null,
         latitude: Double? = null,
         longitude: Double? = null
     ) {
@@ -39,9 +40,10 @@ class DiaryAddViewModel @Inject constructor(
         val newEntry = DiaryEntry(
             title = title,
             content = content,
-            latitude = latitude,
             longitude = longitude,
-            audioUri = audioUri
+            audioUri = audioUri,
+            latitude = latitude,
+            photoUri = photoUri
         )
         try {
             repository.addEntry(newEntry)

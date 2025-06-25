@@ -2,6 +2,10 @@ package pl.edu.pja.kdudek.diaryapp.ui.view
 
 import android.media.MediaPlayer
 import android.media.MediaRecorder
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,7 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Camera
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,9 +27,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil3.compose.rememberAsyncImagePainter
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
@@ -37,16 +47,19 @@ internal fun DiaryEntryForm(
     initialTitle: String,
     initialContent: String,
     initialAudioUri: String? = null,
+    initialPhotoUri: String? = null,
     latitude: Double? = null,
     longitude: Double? = null,
     isEdit: Boolean = false,
     submitButtonText: String,
-    onSubmit: (String, String, String?) -> Unit,
+    onSubmit: (String, String, String?, String?) -> Unit,
+    onPhotoClick: () -> Unit,
     extraButtons: @Composable (() -> Unit)? = null
 ) {
     var title by remember { mutableStateOf(initialTitle) }
     var content by remember { mutableStateOf(initialContent) }
     var audioUri by remember { mutableStateOf(initialAudioUri) }
+    var photoUri by remember { mutableStateOf(initialPhotoUri) }
     var isRecording by remember { mutableStateOf(false) }
     var mediaRecorder by remember { mutableStateOf<MediaRecorder?>(null) }
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
@@ -118,12 +131,42 @@ internal fun DiaryEntryForm(
             Text(stringResource(id = R.string.location_unavailable))
         }
 
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .clickable { onPhotoClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            if (photoUri == null) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(4.dp)
+                        .background(color = androidx.compose.ui.graphics.Color.LightGray),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Camera,
+                        contentDescription = stringResource(R.string.add_photo_desc),
+                        tint = androidx.compose.ui.graphics.Color.DarkGray,
+                        modifier = Modifier.size(50.dp)
+                    )
+                }
+            } else {
+                Image(
+                    painter = rememberAsyncImagePainter(model = photoUri),
+                    contentDescription = stringResource(R.string.photo_preview_desc),
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
         Row {
             extraButtons?.invoke()
             Spacer(modifier = Modifier.weight(1f))
             Button(
-                onClick = { onSubmit(title, content, audioUri) },
+                onClick = { onSubmit(title, content, audioUri, photoUri) },
             ) {
                 Text(text = submitButtonText)
             }
@@ -140,7 +183,8 @@ private fun DiaryEntryFormPreview() {
             initialContent = "This is a sample content for the diary entry.",
             initialAudioUri = "dummy_audio_uri",
             submitButtonText = stringResource(id = R.string.save),
-            onSubmit = { _, _, _ -> },
+            onSubmit = { _, _, _, _ -> },
+            onPhotoClick = {},
             latitude = 52.0,
             longitude = 21.0
         )

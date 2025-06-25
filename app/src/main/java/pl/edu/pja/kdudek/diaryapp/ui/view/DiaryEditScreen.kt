@@ -27,7 +27,8 @@ import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryEditViewModel
 fun DiaryEditScreen(
     editViewModel: DiaryEditViewModel,
     entryId: String,
-    onEntrySavedOrDeleted: () -> Unit
+    onEntrySavedOrDeleted: () -> Unit,
+    onPhotoClick: () -> Unit
 ) {
     val state by editViewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -55,9 +56,14 @@ fun DiaryEditScreen(
                 initialContent = content,
                 initialAudioUri = entry.audioUri,
                 submitButtonText = stringResource(id = R.string.save),
-                onSubmit = { newTitle, newContent, newAudioUri ->
+                onSubmit = { newTitle, newContent, newAudioUri, newPhotoUri ->
                     scope.launch {
-                        editViewModel.saveEntry(newTitle, newContent, newAudioUri)
+                        editViewModel.saveEntry(
+                            updatedTitle = newTitle,
+                            updatedContent = newContent,
+                            updatedAudioUri = newAudioUri,
+                            updatedPhotoUri = newPhotoUri
+                        )
                         onEntrySavedOrDeleted()
                     }
                 },
@@ -68,7 +74,8 @@ fun DiaryEditScreen(
                     }
                 },
                 latitude = entry.latitude,
-                longitude = entry.longitude
+                longitude = entry.longitude,
+                onPhotoClick = onPhotoClick
             )
         }
 
@@ -84,8 +91,9 @@ fun DiaryEntryEditForm(
     initialContent: String,
     initialAudioUri: String?,
     submitButtonText: String,
-    onSubmit: (String, String, String?) -> Unit,
+    onSubmit: (String, String, String?, String?) -> Unit,
     onDelete: () -> Unit,
+    onPhotoClick: () -> Unit,
     latitude: Double? = null,
     longitude: Double? = null
 ) {
@@ -105,7 +113,8 @@ fun DiaryEntryEditForm(
         },
         latitude = latitude,
         longitude = longitude,
-        isEdit = true
+        isEdit = true,
+        onPhotoClick = onPhotoClick
     )
 }
 
@@ -125,10 +134,11 @@ fun DiaryEditScreenPreview() {
             initialContent = sampleEntry.content,
             initialAudioUri = sampleEntry.audioUri,
             submitButtonText = stringResource(id = R.string.save),
-            onSubmit = { _, _, _ -> },
+            onSubmit = { _, _, _, _ -> },
             onDelete = {},
             latitude = sampleEntry.latitude,
-            longitude = sampleEntry.longitude
+            longitude = sampleEntry.longitude,
+            onPhotoClick = { },
         )
     }
 }
