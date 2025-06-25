@@ -25,7 +25,6 @@ class PinViewModel @Inject constructor(
     val uiState: StateFlow<PinState> = _uiState.asStateFlow()
 
     private var newPinBuffer: String? = null
-    private var isAuthenticated: Boolean = false
 
     companion object {
         internal const val PIN_LENGTH = 4
@@ -60,9 +59,9 @@ class PinViewModel @Inject constructor(
 
     private fun checkPin(entered: String) {
         if (pinRepository.verifyPin(entered)) {
-            isAuthenticated = true
             _uiState.value = PinState(
-                mode = PinMode.UNLOCKED, enteredPin = "XXXX"
+                mode = PinMode.UNLOCKED,
+                enteredPin = "XXXX"
             )
         } else {
             _uiState.value = PinState(
@@ -75,8 +74,10 @@ class PinViewModel @Inject constructor(
     private fun confirmNewPin(entered: String) {
         if (newPinBuffer != null && newPinBuffer == entered) {
             pinRepository.savePin(entered)
-            isAuthenticated = true
-            _uiState.value = PinState(mode = PinMode.ENTER)
+            _uiState.value = PinState(
+                mode = PinMode.UNLOCKED,
+                enteredPin = "XXXX"
+            )
         } else {
             newPinBuffer = null
             _uiState.value = PinState(
@@ -87,15 +88,12 @@ class PinViewModel @Inject constructor(
     }
 
     fun isUnlocked(): Boolean {
-        return isAuthenticated
+        return _uiState.value.mode == PinMode.UNLOCKED
     }
 
     fun lockSession() {
         if (pinRepository.isPinSet()) {
-            isAuthenticated = false
-            _uiState.value = PinState(
-                mode = PinMode.ENTER
-            )
+            _uiState.value = PinState(mode = PinMode.ENTER)
         }
     }
 }
