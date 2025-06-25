@@ -35,6 +35,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import pl.edu.pja.kdudek.diaryapp.ui.state.PhotoEditState
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PhotoEditViewModel
 
 @Composable
@@ -73,124 +74,127 @@ fun PhotoEditScreen(
             }
         }
     } else {
-        val bitmapImage by viewModel.image.collectAsState()
         LaunchedEffect(photoUri) {
             photoUri?.let { uri -> viewModel.loadImage(context, uri) }
         }
 
         var currentPath by remember { mutableStateOf<Path?>(null) }
 
-        Scaffold(
-            topBar = {
-                CenterAlignedTopAppBar(
-                    title = { Text("Edycja zdjęcia") },
-                    actions = {
-                        TextButton(onClick = {
-                            photoUri?.let { uri ->
-                                viewModel.saveImage(context, uri) {
-                                    onSave(uri)
+        when (state) {
+            is PhotoEditState.Data -> {
+                val data = state as PhotoEditState.Data
+                Scaffold(
+                    topBar = {
+                        CenterAlignedTopAppBar(
+                            title = { Text("Edycja zdjęcia") },
+                            actions = {
+                                TextButton(onClick = {
+                                    photoUri?.let { uri ->
+                                        viewModel.saveImage(context, uri) {
+                                            onSave(uri)
+                                        }
+                                    }
+                                }) {
+                                    Text("Zapisz", color = MaterialTheme.colorScheme.primary)
+                                }
+                            },
+                            navigationIcon = {
+                                IconButton(onClick = { onCancel() }) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = "Anuluj"
+                                    )
                                 }
                             }
-                        }) {
-                            Text("Zapisz", color = MaterialTheme.colorScheme.primary)
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = { onCancel() }) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Anuluj"
-                            )
-                        }
+                        )
                     }
-                )
-            }
-        ) { innerPadding ->
-            Column(modifier = Modifier.padding(innerPadding)) {
-                bitmapImage?.let { bmp ->
-                    Canvas(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .pointerInput(
-                                viewModel.currentColor.value,
-                                viewModel.currentStrokeWidth.value
+                ) { innerPadding ->
+                    Column(modifier = Modifier.padding(innerPadding)) {
+                        data.image?.let { bmp ->
+                            Canvas(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .pointerInput(data.currentColor, data.currentStrokeWidth) {
+                                        detectDragGestures(
+                                            onDragStart = { offset ->
+                                                currentPath = Path().apply { moveTo(offset.x, offset.y) }
+                                            },
+                                            onDrag = { change, _ ->
+                                                currentPath?.lineTo(change.position.x, change.position.y)
+                                                change.consume()
+                                            },
+                                            onDragEnd = {
+                                                currentPath?.let { path -> viewModel.addDrawing(path) }
+                                                currentPath = null
+                                            },
+                                            onDragCancel = { currentPath = null }
+                                        )
+                                    }
                             ) {
-                                detectDragGestures(
-                                    onDragStart = { offset ->
-                                        currentPath = Path().apply { moveTo(offset.x, offset.y) }
-                                    },
-                                    onDrag = { change, _ ->
-                                        currentPath?.lineTo(change.position.x, change.position.y)
-                                        change.consume()
-                                    },
-                                    onDragEnd = {
-                                        currentPath?.let { path -> viewModel.addDrawing(path) }
-                                        currentPath = null
-                                    },
-                                    onDragCancel = { currentPath = null }
+                                drawImage(bmp.asImageBitmap(), topLeft = Offset.Zero)
+                                for (drawing in data.drawings) {
+                                    drawPath(
+                                        path = drawing.path,
+                                        color = drawing.color,
+                                        style = Stroke(
+                                            width = drawing.strokeWidth,
+                                            cap = StrokeCap.Round,
+                                            join = StrokeJoin.Round
+                                        )
+                                    )
+                                }
+                                currentPath?.let { path ->
+                                    drawPath(
+                                        path = path,
+                                        color = data.currentColor,
+                                        style = Stroke(
+                                            width = data.currentStrokeWidth,
+                                            cap = StrokeCap.Round,
+                                            join = StrokeJoin.Round
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            listOf(Color.Black, Color.Red, Color.Green, Color.Blue).forEach { color ->
+                                IconButton(onClick = { viewModel.setColor(color) }) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Circle,
+                                        contentDescription = "Wybierz kolor",
+                                        tint = color,
+                                        modifier = Modifier.size(if (data.currentColor == color) 36.dp else 24.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(text = "Rozmiar pędzla:")
+                            Slider(
+                                value = data.currentStrokeWidth,
+                                onValueChange = { viewModel.setStrokeWidth(it) },
+                                valueRange = 1f..30f,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(onClick = { viewModel.undoLast() }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Undo,
+                                    contentDescription = "Cofnij"
                                 )
                             }
-                    ) {
-                        drawImage(
-                            bmp.asImageBitmap(), topLeft = Offset.Zero,
-                        )
-                        for (drawing in viewModel.drawings.value) {
-                            drawPath(
-                                path = drawing.path,
-                                color = drawing.color,
-                                style = Stroke(
-                                    width = drawing.strokeWidth,
-                                    cap = StrokeCap.Round,
-                                    join = StrokeJoin.Round
-                                )
-                            )
-                        }
-                        currentPath?.let { path ->
-                            drawPath(
-                                path = path,
-                                color = viewModel.currentColor.value,
-                                style = Stroke(
-                                    width = viewModel.currentStrokeWidth.value,
-                                    cap = StrokeCap.Round,
-                                    join = StrokeJoin.Round
-                                )
-                            )
+                            IconButton(onClick = { viewModel.clearAll() }) {
+                                Icon(imageVector = Icons.Default.Delete, contentDescription = "Wyczyść")
+                            }
                         }
                     }
                 }
-                Row(
-                    modifier = Modifier.padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    listOf(Color.Black, Color.Red, Color.Green, Color.Blue).forEach { color ->
-                        IconButton(onClick = { viewModel.currentColor.value = color }) {
-                            Icon(
-                                imageVector = Icons.Filled.Circle,
-                                contentDescription = "Wybierz kolor",
-                                tint = color,
-                                modifier = Modifier.size(if (viewModel.currentColor.value == color) 36.dp else 24.dp)
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Rozmiar pędzla:")
-                    Slider(
-                        value = viewModel.currentStrokeWidth.value,
-                        onValueChange = { viewModel.currentStrokeWidth.value = it },
-                        valueRange = 1f..30f,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(onClick = { viewModel.undoLast() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Undo,
-                            contentDescription = "Cofnij"
-                        )
-                    }
-                    IconButton(onClick = { viewModel.clearAll() }) {
-                        Icon(imageVector = Icons.Default.Delete, contentDescription = "Wyczyść")
-                    }
-                }
+            }
+
+            PhotoEditState.Loading -> {
+                LoadingView()
             }
         }
     }
