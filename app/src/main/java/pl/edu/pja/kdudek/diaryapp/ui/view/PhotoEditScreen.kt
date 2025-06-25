@@ -94,7 +94,7 @@ fun PhotoEditScreen(
                     "${BuildConfig.APPLICATION_ID}.provider",
                     tempFile
                 )
-                cameraLauncher.launch(photoUri)
+                cameraLauncher.launch(photoUri!!)
             }) {
                 Icon(imageVector = Icons.Default.Camera, contentDescription = "Zrób zdjęcie")
                 Text(text = " Zrób zdjęcie")

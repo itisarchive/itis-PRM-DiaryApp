@@ -156,7 +156,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         if (!pinViewModel.isUnlocked() && ::navController.isInitialized) {
             val currentRoute = navController.currentDestination?.route
-            if (currentRoute != "/login") {
+            if (currentRoute != "/login" && currentRoute != "/entries/photoEdit") {
                 navController.navigate("/login") {
                     popUpTo("/login") { inclusive = true }
                 }
