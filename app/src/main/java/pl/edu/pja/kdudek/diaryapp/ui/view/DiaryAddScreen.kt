@@ -1,6 +1,8 @@
 package pl.edu.pja.kdudek.diaryapp.ui.view
 
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,9 +30,21 @@ fun DiaryAddScreen(
     val context = LocalContext.current
     var currentLocation by remember { mutableStateOf<LatLng?>(null) }
 
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+            val granted = permissions.values.any { it }
+            if (granted) {
+                scope.launch {
+                    currentLocation = getGeoLocation(context)
+                }
+            }
+        }
+
     LaunchedEffect(Unit) {
         addViewModel.resetState()
-        currentLocation = getGeoLocation(context)
+        currentLocation = getGeoLocation(context, permissionLauncher)
     }
 
     LaunchedEffect(state.errorMessage) {
