@@ -15,16 +15,19 @@ class DiaryRepositoryImpl @Inject constructor(
 
     private companion object {
         const val TAG = "DiaryRepositoryImpl"
+        const val COLLECTION_ENTRIES = "entries"
+        const val IMAGES_FOLDER = "images"
+        const val AUDIO_FOLDER = "audio"
     }
 
     override suspend fun getAllEntries(): List<DiaryEntry> {
-        val snapshot = db.collection("entries").get().await()
+        val snapshot = db.collection(COLLECTION_ENTRIES).get().await()
         val entriesList = snapshot.toObjects(DiaryEntry::class.java)
         return entriesList
     }
 
     override suspend fun getEntry(id: String): DiaryEntry? {
-        val docSnap = db.collection("entries").document(id).get().await()
+        val docSnap = db.collection(COLLECTION_ENTRIES).document(id).get().await()
         if (!docSnap.exists()) {
             return null
         }
@@ -33,17 +36,17 @@ class DiaryRepositoryImpl @Inject constructor(
     }
 
     override suspend fun addEntry(entry: DiaryEntry) {
-        val newDocRef = db.collection("entries").document()
+        val newDocRef = db.collection(COLLECTION_ENTRIES).document()
         val newId = newDocRef.id
         var entryToSave = entry.copy(id = newId)
         entry.photoUri?.let { localPhotoUri ->
-            val imageRef = storage.reference.child("images/${newId}.jpg")
+            val imageRef = storage.reference.child("$IMAGES_FOLDER/${newId}.jpg")
             imageRef.putFile(localPhotoUri.toUri()).await()
             val downloadUrl = imageRef.downloadUrl.await()
             entryToSave = entryToSave.copy(photoUri = downloadUrl.toString())
         }
         entry.audioUri?.let { localAudioUri ->
-            val audioRef = storage.reference.child("audio/${newId}.m4a")
+            val audioRef = storage.reference.child("$AUDIO_FOLDER/${newId}.m4a")
             audioRef.putFile(localAudioUri.toUri()).await()
             val downloadUrl = audioRef.downloadUrl.await()
             entryToSave = entryToSave.copy(audioUri = downloadUrl.toString())
@@ -52,7 +55,7 @@ class DiaryRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateEntry(entry: DiaryEntry) {
-        val docRef = db.collection("entries").document(entry.id)
+        val docRef = db.collection(COLLECTION_ENTRIES).document(entry.id)
         val existingSnapshot = docRef.get().await()
         val existingEntry = existingSnapshot.toObject(DiaryEntry::class.java)
 
@@ -68,7 +71,7 @@ class DiaryRepositoryImpl @Inject constructor(
         } else {
             entry.photoUri?.let { photo ->
                 if (!photo.startsWith("http")) {
-                    val imageRef = storage.reference.child("images/${entry.id}.jpg")
+                    val imageRef = storage.reference.child("$IMAGES_FOLDER/${entry.id}.jpg")
                     imageRef.putFile(photo.toUri()).await()
                     val downloadUrl = imageRef.downloadUrl.await()
                     updatedEntry = updatedEntry.copy(photoUri = downloadUrl.toString())
@@ -86,7 +89,7 @@ class DiaryRepositoryImpl @Inject constructor(
         } else {
             entry.audioUri?.let { audio ->
                 if (!audio.startsWith("http")) {
-                    val audioRef = storage.reference.child("audio/${entry.id}.m4a")
+                    val audioRef = storage.reference.child("$AUDIO_FOLDER/${entry.id}.m4a")
                     audioRef.putFile(audio.toUri()).await()
                     val downloadUrl = audioRef.downloadUrl.await()
                     updatedEntry = updatedEntry.copy(audioUri = downloadUrl.toString())
@@ -97,7 +100,7 @@ class DiaryRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteEntry(id: String) {
-        val docRef = db.collection("entries").document(id)
+        val docRef = db.collection(COLLECTION_ENTRIES).document(id)
         val snapshot = docRef.get().await()
         if (snapshot.exists()) {
             val entryData = snapshot.toObject(DiaryEntry::class.java)
