@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import com.google.android.gms.maps.model.LatLng
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
@@ -19,6 +20,7 @@ import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryAddViewModel
 import pl.edu.pja.kdudek.diaryapp.util.getGeoLocation
+import pl.edu.pja.kdudek.diaryapp.R
 
 @Composable
 fun DiaryAddScreen(
@@ -48,8 +50,8 @@ fun DiaryAddScreen(
     }
 
     LaunchedEffect(state.errorMessage) {
-        if (state.errorMessage != null) {
-            Toast.makeText(context, state.errorMessage, Toast.LENGTH_LONG).show()
+        state.errorMessage?.let { msgRes ->
+            Toast.makeText(context, context.getString(msgRes), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -92,7 +94,7 @@ private fun DiaryAddForm(
     DiaryEntryForm(
         initialTitle = title,
         initialContent = content,
-        submitButtonText = "Add",
+        submitButtonText = stringResource(id = R.string.add),
         onSubmit = { newTitle, newContent, newAudioUri ->
             title = newTitle
             content = newContent

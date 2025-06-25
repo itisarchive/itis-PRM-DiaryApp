@@ -12,6 +12,7 @@ import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode.Idle
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddState
+import pl.edu.pja.kdudek.diaryapp.R
 import javax.inject.Inject
 
 @HiltViewModel
@@ -53,7 +54,7 @@ class DiaryAddViewModel @Inject constructor(
             _state.update {
                 DiaryAddState(
                     mode = Idle,
-                    errorMessage = "Failed to add entry. Please try again."
+                    errorMessage = R.string.error_add_entry
                 )
             }
         }

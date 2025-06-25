@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
@@ -28,6 +29,7 @@ import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
+import pl.edu.pja.kdudek.diaryapp.R
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 
 @Composable
@@ -64,7 +66,7 @@ internal fun DiaryEntryForm(
         OutlinedTextField(
             value = title,
             onValueChange = { title = it },
-            label = { Text("Title") },
+            label = { Text(stringResource(id = R.string.title_label)) },
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
@@ -73,7 +75,7 @@ internal fun DiaryEntryForm(
         OutlinedTextField(
             value = content,
             onValueChange = { content = it },
-            label = { Text("Content") },
+            label = { Text(stringResource(id = R.string.content_label)) },
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
@@ -107,11 +109,11 @@ internal fun DiaryEntryForm(
             ) {
                 Marker(
                     state = rememberUpdatedMarkerState(position = displayLocation),
-                    title = if (isEdit) "Miejsce wpisu" else "Twoja lokalizacja"
+                    title = if (isEdit) stringResource(id = R.string.entry_location_title) else stringResource(id = R.string.your_location)
                 )
             }
         } else {
-            Text("Lokalizacja nie może być w tym momencie wyświetlona.")
+            Text(stringResource(id = R.string.location_unavailable))
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -135,7 +137,7 @@ private fun DiaryEntryFormPreview() {
             initialTitle = "Sample Title",
             initialContent = "This is a sample content for the diary entry.",
             initialAudioUri = "dummy_audio_uri",
-            submitButtonText = "Save",
+            submitButtonText = stringResource(id = R.string.save),
             onSubmit = { _, _, _ -> },
             latitude = 52.0,
             longitude = 21.0

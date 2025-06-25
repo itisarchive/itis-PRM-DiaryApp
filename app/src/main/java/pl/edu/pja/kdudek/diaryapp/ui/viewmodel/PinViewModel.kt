@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import pl.edu.pja.kdudek.diaryapp.data.PinRepository
 import pl.edu.pja.kdudek.diaryapp.ui.state.PinMode
 import pl.edu.pja.kdudek.diaryapp.ui.state.PinState
+import pl.edu.pja.kdudek.diaryapp.R
 import javax.inject.Inject
 
 @HiltViewModel
@@ -66,7 +67,7 @@ class PinViewModel @Inject constructor(
         } else {
             _uiState.value = PinState(
                 mode = PinMode.ENTER,
-                errorMessage = "Niepoprawny PIN. Spróbuj ponownie."
+                errorMessage = R.string.error_invalid_pin
             )
         }
     }
@@ -82,7 +83,7 @@ class PinViewModel @Inject constructor(
             newPinBuffer = null
             _uiState.value = PinState(
                 mode = PinMode.CREATE,
-                errorMessage = "PIN-y nie pasują. Ustaw PIN ponownie."
+                errorMessage = R.string.error_pin_mismatch
             )
         }
     }

@@ -26,12 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pl.edu.pja.kdudek.diaryapp.ui.state.PinMode
 import pl.edu.pja.kdudek.diaryapp.ui.state.PinState
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PinViewModel
+import pl.edu.pja.kdudek.diaryapp.R
 
 @Composable
 fun PinLockScreen(
@@ -60,10 +62,10 @@ fun PinPad(
     onDelete: () -> Unit
 ) {
     val titleText = when (state.mode) {
-        PinMode.ENTER -> "Wprowadź PIN"
-        PinMode.CREATE -> "Ustaw nowy PIN"
-        PinMode.CONFIRM -> "Potwierdź PIN"
-        PinMode.UNLOCKED -> "Odblokowano"
+        PinMode.ENTER -> stringResource(id = R.string.pin_enter)
+        PinMode.CREATE -> stringResource(id = R.string.pin_create)
+        PinMode.CONFIRM -> stringResource(id = R.string.pin_confirm)
+        PinMode.UNLOCKED -> stringResource(id = R.string.pin_unlocked)
     }
 
     if (state.mode == PinMode.UNLOCKED) {
@@ -82,7 +84,7 @@ fun PinPad(
             )
             if (state.errorMessage != null) {
                 Text(
-                    text = state.errorMessage,
+                    text = stringResource(id = state.errorMessage),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp)
@@ -145,7 +147,7 @@ fun PinPad(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Backspace,
-                            contentDescription = "Usuń",
+                            contentDescription = stringResource(id = R.string.pin_delete_desc),
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(32.dp)
                         )

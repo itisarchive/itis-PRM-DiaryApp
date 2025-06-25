@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import pl.edu.pja.kdudek.diaryapp.data.DiaryRepository
 import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryEditState
+import pl.edu.pja.kdudek.diaryapp.R
 import javax.inject.Inject
 
 @HiltViewModel
@@ -45,7 +46,7 @@ class DiaryEditViewModel @Inject constructor(
                             title = "",
                             content = ""
                         ),
-                        errorMessage = "Failed to load entry. Please try again."
+                        errorMessage = R.string.error_load_entry
                     )
                 }
             }
@@ -68,7 +69,7 @@ class DiaryEditViewModel @Inject constructor(
             _state.update {
                 DiaryEditState.Data(
                     entry = current,
-                    errorMessage = "Failed to save entry. Please try again."
+                    errorMessage = R.string.error_save_entry
                 )
             }
         }
@@ -83,7 +84,7 @@ class DiaryEditViewModel @Inject constructor(
             _state.update {
                 DiaryEditState.Data(
                     entry = (_state.value as DiaryEditState.Data).entry,
-                    errorMessage = "Failed to delete entry. Please try again."
+                    errorMessage = R.string.error_delete_entry
                 )
             }
         }
