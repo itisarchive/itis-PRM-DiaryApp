@@ -15,49 +15,90 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pl.edu.pja.kdudek.diaryapp.ui.model.Drawing
+import pl.edu.pja.kdudek.diaryapp.ui.state.PhotoEditState
 
 class PhotoEditViewModel : ViewModel() {
-    val image = MutableStateFlow<Bitmap?>(null)
-    val drawings = MutableStateFlow(listOf<Drawing>())
-    var currentColor = MutableStateFlow(Color.Red)
-    var currentStrokeWidth = MutableStateFlow(5f)
+
+    private val _state = MutableStateFlow<PhotoEditState>(
+        PhotoEditState.Data(
+            image = null,
+            drawings = emptyList(),
+            currentColor = Color.Red,
+            currentStrokeWidth = 5f
+        )
+    )
+    val state: StateFlow<PhotoEditState> = _state.asStateFlow()
 
     fun loadImage(context: Context, uri: Uri) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
+            val previous = _state.value
+            _state.value = PhotoEditState.Loading
+            val bmp = withContext(Dispatchers.IO) {
                 context.contentResolver.openInputStream(uri)?.use { input ->
-                    val bmp = BitmapFactory.decodeStream(input)
-                    image.update { bmp }
+                    BitmapFactory.decodeStream(input)
                 }
             }
+            val drawings = (previous as? PhotoEditState.Data)?.drawings ?: emptyList()
+            val color = (previous as? PhotoEditState.Data)?.currentColor ?: Color.Red
+            val stroke = (previous as? PhotoEditState.Data)?.currentStrokeWidth ?: 5f
+            _state.value = PhotoEditState.Data(
+                image = bmp,
+                drawings = drawings,
+                currentColor = color,
+                currentStrokeWidth = stroke
+            )
         }
     }
 
     fun addDrawing(path: Path) {
-        drawings.update { it + Drawing(path, currentColor.value, currentStrokeWidth.value) }
+        val current = _state.value as? PhotoEditState.Data ?: return
+        _state.update {
+            current.copy(
+                drawings = current.drawings + Drawing(
+                    path = path,
+                    color = current.currentColor,
+                    strokeWidth = current.currentStrokeWidth
+                )
+            )
+        }
     }
 
     fun undoLast() {
-        drawings.update { it.dropLast(1) }
+        val current = _state.value as? PhotoEditState.Data ?: return
+        _state.update { current.copy(drawings = current.drawings.dropLast(1)) }
     }
 
     fun clearAll() {
-        drawings.update { emptyList() }
+        val current = _state.value as? PhotoEditState.Data ?: return
+        _state.update { current.copy(drawings = emptyList()) }
+    }
+
+    fun setColor(color: Color) {
+        val current = _state.value as? PhotoEditState.Data ?: return
+        _state.update { current.copy(currentColor = color) }
+    }
+
+    fun setStrokeWidth(width: Float) {
+        val current = _state.value as? PhotoEditState.Data ?: return
+        _state.update { current.copy(currentStrokeWidth = width) }
     }
 
     fun saveImage(context: Context, targetUri: Uri, onSaved: () -> Unit) {
         viewModelScope.launch {
-            val baseImage = image.value ?: return@launch
+            val current = _state.value as? PhotoEditState.Data ?: return@launch
+            val baseImage = current.image ?: return@launch
             val resultBitmap =
                 createBitmap(baseImage.width, baseImage.height)
             val canvas = Canvas(resultBitmap)
             withContext(Dispatchers.Default) {
                 canvas.drawBitmap(baseImage, 0f, 0f, Paint())
-                drawings.value.forEach { drawing ->
+                current.drawings.forEach { drawing ->
                     val paint = Paint().apply {
                         color = drawing.color.toArgb()
                         strokeWidth = drawing.strokeWidth
