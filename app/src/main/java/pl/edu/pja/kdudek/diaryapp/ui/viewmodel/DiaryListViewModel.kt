@@ -2,7 +2,7 @@ package pl.edu.pja.kdudek.diaryapp.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import android.util.Log
+import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,7 +36,7 @@ class DiaryListViewModel @Inject constructor(
                 val entries = repository.getAllEntries()
                 _state.update { DiaryListState.Data(entries) }
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to load diary entries", e)
+                LogHelper.e(TAG, "Failed to load diary entries", e)
                 _state.update {
                     DiaryListState.Data(
                         entries = emptyList(),

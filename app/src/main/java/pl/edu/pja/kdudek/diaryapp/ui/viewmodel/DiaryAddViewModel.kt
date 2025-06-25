@@ -1,7 +1,7 @@
 package pl.edu.pja.kdudek.diaryapp.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
-import android.util.Log
+import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,7 +49,7 @@ class DiaryAddViewModel @Inject constructor(
             repository.addEntry(newEntry)
             _state.value = DiaryAddState(mode = Idle)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to add diary entry", e)
+            LogHelper.e(TAG, "Failed to add diary entry", e)
             _state.update {
                 DiaryAddState(
                     mode = Idle,
