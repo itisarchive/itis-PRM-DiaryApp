@@ -19,9 +19,6 @@ class DiaryMapViewModel @Inject constructor(
     private val repository: DiaryRepository
 ) : ViewModel() {
 
-    private companion object {
-        const val TAG = "DiaryMapViewModel"
-    }
 
     private val _state = MutableStateFlow<DiaryMapState>(DiaryMapState.Loading)
     val state: StateFlow<DiaryMapState> = _state.asStateFlow()
@@ -34,7 +31,7 @@ class DiaryMapViewModel @Inject constructor(
                 val locEntries = allEntries.filter { it.latitude != null && it.longitude != null }
                 _state.update { DiaryMapState.Data(locEntries) }
             } catch (e: Exception) {
-                LogHelper.e(TAG, "Failed to load map entries", e)
+                LogHelper.e(javaClass.simpleName, "Failed to load map entries", e)
                 _state.update {
                     DiaryMapState.Data(
                         entries = emptyList(),

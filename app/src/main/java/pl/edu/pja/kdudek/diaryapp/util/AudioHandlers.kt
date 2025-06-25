@@ -13,7 +13,7 @@ import androidx.core.net.toUri
 import pl.edu.pja.kdudek.diaryapp.R
 import java.io.File
 
-private const val TAG = "AudioHandlers"
+object AudioHandlers {
 
 fun startRecording(
     context: Context,
@@ -51,7 +51,7 @@ fun startRecording(
             onAudioUriChange(File(outputFile.absolutePath).toUri().toString())
             onIsRecordingChange(true)
         } catch (e: Exception) {
-            LogHelper.e(TAG, "Failed to start recording", e)
+            LogHelper.e(javaClass.simpleName, "Failed to start recording", e)
             Toast.makeText(
                 context,
                 context.getString(R.string.error_start_recording),
@@ -80,7 +80,7 @@ fun playRecording(
         }
         onMediaPlayerChange(player)
     } catch (e: Exception) {
-        LogHelper.e(TAG, "Failed to play recording", e)
+        LogHelper.e(javaClass.simpleName, "Failed to play recording", e)
     }
     }
 }
@@ -98,7 +98,7 @@ fun deleteRecording(
         try {
             it.stop()
         } catch (e: Exception) {
-            LogHelper.e(TAG, "Failed to stop and release recorder", e)
+            LogHelper.e(javaClass.simpleName, "Failed to stop and release recorder", e)
         }
         it.release()
     }
@@ -126,7 +126,7 @@ fun stopRecording(
         try {
             stop()
         } catch (e: Exception) {
-            LogHelper.e(TAG, "Failed to stop recording", e)
+            LogHelper.e(javaClass.simpleName, "Failed to stop recording", e)
             Toast.makeText(
                 context,
                 context.getString(R.string.error_stop_recording),
@@ -137,4 +137,5 @@ fun stopRecording(
     }
     onMediaRecorderChange(null)
     onIsRecordingChange(false)
+}
 }

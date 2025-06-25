@@ -17,10 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import pl.edu.pja.kdudek.diaryapp.util.deleteRecording
-import pl.edu.pja.kdudek.diaryapp.util.playRecording
-import pl.edu.pja.kdudek.diaryapp.util.startRecording
-import pl.edu.pja.kdudek.diaryapp.util.stopRecording
+import pl.edu.pja.kdudek.diaryapp.util.AudioHandlers
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.R
 
@@ -44,7 +41,7 @@ internal fun AudioControls(
                 Button(
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        startRecording(
+                        AudioHandlers.startRecording(
                             context = context,
                             onMediaRecorderChange = onMediaRecorderChange,
                             onAudioUriChange = onAudioUriChange,
@@ -60,7 +57,7 @@ internal fun AudioControls(
                 Button(
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        playRecording(
+                        AudioHandlers.playRecording(
                             context = context,
                             audioUri = audioUri,
                             currentPlayer = mediaPlayer,
@@ -76,7 +73,7 @@ internal fun AudioControls(
                 Button(
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        deleteRecording(
+                        AudioHandlers.deleteRecording(
                             mediaRecorder = mediaRecorder,
                             onMediaRecorderChange = onMediaRecorderChange,
                             mediaPlayer = mediaPlayer,
@@ -96,7 +93,7 @@ internal fun AudioControls(
             Button(
                 modifier = Modifier.weight(1f),
                 onClick = {
-                    stopRecording(
+                    AudioHandlers.stopRecording(
                         context = context,
                         mediaRecorder = mediaRecorder,
                         onMediaRecorderChange = onMediaRecorderChange,

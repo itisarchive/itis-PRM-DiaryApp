@@ -20,9 +20,6 @@ class DiaryAddViewModel @Inject constructor(
     private val repository: DiaryRepository
 ) : ViewModel() {
 
-    private companion object {
-        const val TAG = "DiaryAddViewModel"
-    }
 
     private val _state = MutableStateFlow<DiaryAddState>(DiaryAddState(mode = Idle))
     val state: StateFlow<DiaryAddState> = _state.asStateFlow()
@@ -50,7 +47,7 @@ class DiaryAddViewModel @Inject constructor(
             repository.addEntry(newEntry)
             _state.value = DiaryAddState(mode = Idle)
         } catch (e: Exception) {
-            LogHelper.e(TAG, "Failed to add diary entry", e)
+            LogHelper.e(javaClass.simpleName, "Failed to add diary entry", e)
             _state.update {
                 DiaryAddState(
                     mode = Idle,
