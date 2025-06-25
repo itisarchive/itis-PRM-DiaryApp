@@ -22,7 +22,6 @@ class PinRepositoryImpl @Inject constructor(
 ) : PinRepository {
 
     private companion object {
-        const val TAG = "PinRepositoryImpl"
         private const val KEY_ALIAS = "DiaryAppPinKey"
         private const val PREF_NAME = "pin_prefs"
         private const val PREF_KEY_ENCRYPTED_PIN = "encrypted_pin"
@@ -69,7 +68,7 @@ class PinRepositoryImpl @Inject constructor(
             val decryptedBytes = cipher.doFinal(encryptedBytes)
             String(decryptedBytes, Charsets.UTF_8)
         } catch (e: Exception) {
-            LogHelper.e(TAG, "Failed to decrypt stored pin", e)
+            LogHelper.e(javaClass.simpleName, "Failed to decrypt stored pin", e)
             null
         }
     }

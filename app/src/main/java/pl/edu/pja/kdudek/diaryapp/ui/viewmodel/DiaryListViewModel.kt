@@ -19,9 +19,6 @@ class DiaryListViewModel @Inject constructor(
     private val repository: DiaryRepository
 ) : ViewModel() {
 
-    private companion object {
-        const val TAG = "DiaryListViewModel"
-    }
 
     private val _state = MutableStateFlow<DiaryListState>(DiaryListState.Loading)
     val state: StateFlow<DiaryListState> = _state.asStateFlow()
@@ -37,7 +34,7 @@ class DiaryListViewModel @Inject constructor(
                 val entries = repository.getAllEntries()
                 _state.update { DiaryListState.Data(entries) }
             } catch (e: Exception) {
-                LogHelper.e(TAG, "Failed to load diary entries", e)
+                LogHelper.e(javaClass.simpleName, "Failed to load diary entries", e)
                 _state.update {
                     DiaryListState.Data(
                         entries = emptyList(),

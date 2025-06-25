@@ -20,9 +20,6 @@ class DiaryEditViewModel @Inject constructor(
     private val repository: DiaryRepository
 ) : ViewModel() {
 
-    private companion object {
-        const val TAG = "DiaryEditViewModel"
-    }
 
     private val _state = MutableStateFlow<DiaryEditState>(DiaryEditState.Loading)
     val state: StateFlow<DiaryEditState> = _state.asStateFlow()
@@ -38,7 +35,7 @@ class DiaryEditViewModel @Inject constructor(
                     throw Exception("Entry not found")
                 }
             } catch (e: Exception) {
-                LogHelper.e(TAG, "Failed to load diary entry", e)
+                LogHelper.e(javaClass.simpleName, "Failed to load diary entry", e)
                 _state.update {
                     DiaryEditState.Data(
                         entry = DiaryEntry(
@@ -65,7 +62,7 @@ class DiaryEditViewModel @Inject constructor(
             )
             repository.updateEntry(updatedEntry)
         } catch (e: Exception) {
-            LogHelper.e(TAG, "Failed to save diary entry", e)
+            LogHelper.e(javaClass.simpleName, "Failed to save diary entry", e)
             _state.update {
                 DiaryEditState.Data(
                     entry = current,
@@ -80,7 +77,7 @@ class DiaryEditViewModel @Inject constructor(
         try {
             repository.deleteEntry(currentId)
         } catch (e: Exception) {
-            LogHelper.e(TAG, "Failed to delete diary entry", e)
+            LogHelper.e(javaClass.simpleName, "Failed to delete diary entry", e)
             _state.update {
                 DiaryEditState.Data(
                     entry = (_state.value as DiaryEditState.Data).entry,

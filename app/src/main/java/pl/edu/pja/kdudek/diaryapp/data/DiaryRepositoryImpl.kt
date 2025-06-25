@@ -14,7 +14,6 @@ class DiaryRepositoryImpl @Inject constructor(
 ) : DiaryRepository {
 
     private companion object {
-        const val TAG = "DiaryRepositoryImpl"
         const val COLLECTION_ENTRIES = "entries"
         const val IMAGES_FOLDER = "images"
         const val AUDIO_FOLDER = "audio"
@@ -68,7 +67,7 @@ class DiaryRepositoryImpl @Inject constructor(
                 try {
                     storage.getReferenceFromUrl(url).delete().await()
                 } catch (e: Exception) {
-                    LogHelper.e(TAG, "Failed to delete old photo", e)
+                    LogHelper.e(javaClass.simpleName, "Failed to delete old photo", e)
                 }
             }
         } else {
@@ -84,7 +83,7 @@ class DiaryRepositoryImpl @Inject constructor(
                 try {
                     storage.getReferenceFromUrl(url).delete().await()
                 } catch (e: Exception) {
-                    LogHelper.e(TAG, "Failed to delete old audio", e)
+                    LogHelper.e(javaClass.simpleName, "Failed to delete old audio", e)
                 }
             }
         } else {
@@ -107,14 +106,14 @@ class DiaryRepositoryImpl @Inject constructor(
                 try {
                     storage.getReferenceFromUrl(url).delete().await()
                 } catch (e: Exception) {
-                    LogHelper.e(TAG, "Failed to delete entry photo", e)
+                    LogHelper.e(javaClass.simpleName, "Failed to delete entry photo", e)
                 }
             }
             entryData?.audioUri?.let { url ->
                 try {
                     storage.getReferenceFromUrl(url).delete().await()
                 } catch (e: Exception) {
-                    LogHelper.e(TAG, "Failed to delete entry audio", e)
+                    LogHelper.e(javaClass.simpleName, "Failed to delete entry audio", e)
                 }
             }
         }
