@@ -18,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -25,6 +26,7 @@ import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryListState
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryListViewModel
+import pl.edu.pja.kdudek.diaryapp.R
 
 @Composable
 fun DiaryListScreen(
@@ -34,13 +36,10 @@ fun DiaryListScreen(
     val state by listViewModel.state.collectAsState()
     val context = LocalContext.current
 
-    LaunchedEffect(Unit) {
-        listViewModel.loadEntries()
-    }
-
     LaunchedEffect(state) {
         if (state is DiaryListState.Data && (state as DiaryListState.Data).errorMessage != null) {
-            Toast.makeText(context, (state as DiaryListState.Data).errorMessage, Toast.LENGTH_LONG)
+            val msgRes = (state as DiaryListState.Data).errorMessage!!
+            Toast.makeText(context, context.getString(msgRes), Toast.LENGTH_LONG)
                 .show()
         }
     }
@@ -77,7 +76,7 @@ fun DiaryListItem(
             entry.photoUri?.let { photo ->
                 AsyncImage(
                     model = photo,
-                    contentDescription = "Entry photo",
+                    contentDescription = stringResource(id = R.string.entry_photo_desc),
                     modifier = Modifier
                         .height(64.dp)
                         .padding(end = 8.dp)

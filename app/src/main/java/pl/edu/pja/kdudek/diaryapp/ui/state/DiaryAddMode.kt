@@ -5,7 +5,9 @@ sealed interface DiaryAddMode {
     object Idle : DiaryAddMode
 }
 
+import androidx.annotation.StringRes
+
 data class DiaryAddState(
     val mode: DiaryAddMode = DiaryAddMode.Idle,
-    val errorMessage: String? = null
+    @StringRes val errorMessage: Int? = null
 )

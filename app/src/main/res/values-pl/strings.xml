@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">DiaryApp</string>
+    <string name="error_add_entry">Nie udało się dodać wpisu. Spróbuj ponownie.</string>
+    <string name="error_load_entry">Nie udało się wczytać wpisu. Spróbuj ponownie.</string>
+    <string name="error_save_entry">Nie udało się zapisać wpisu. Spróbuj ponownie.</string>
+    <string name="error_delete_entry">Nie udało się usunąć wpisu. Spróbuj ponownie.</string>
+    <string name="error_load_entries">Nie udało się wczytać wpisów. Spróbuj ponownie.</string>
+    <string name="error_start_recording">Nie udało się rozpocząć nagrywania. Spróbuj ponownie.</string>
+    <string name="error_stop_recording">Nie udało się zakończyć nagrywania. Spróbuj ponownie.</string>
+    <string name="error_invalid_pin">Niepoprawny PIN. Spróbuj ponownie.</string>
+    <string name="error_pin_mismatch">PIN-y nie pasują. Ustaw PIN ponownie.</string>
+    <string name="error_location">Nie udało się pobrać lokalizacji.</string>
+    <string name="location_unavailable">Lokalizacja nie może być w tym momencie wyświetlona.</string>
+    <string name="entry_location_title">Miejsce wpisu</string>
+    <string name="your_location">Twoja lokalizacja</string>
+    <string name="title_label">Tytuł</string>
+    <string name="content_label">Treść</string>
+    <string name="add">Dodaj</string>
+    <string name="save">Zapisz</string>
+    <string name="delete">Usuń</string>
+    <string name="map">Mapa</string>
+    <string name="entry_photo_desc">Zdjęcie wpisu</string>
+    <string name="start_recording_desc">Rozpocznij nagrywanie</string>
+    <string name="play_recording_desc">Odtwórz nagranie</string>
+    <string name="delete_recording_desc">Usuń nagranie</string>
+    <string name="stop_recording_desc">Zatrzymaj nagrywanie</string>
+    <string name="add_entry_desc">Dodaj wpis</string>
+    <string name="pin_enter">Wprowadź PIN</string>
+    <string name="pin_create">Ustaw nowy PIN</string>
+    <string name="pin_confirm">Potwierdź PIN</string>
+    <string name="pin_unlocked">Odblokowano</string>
+    <string name="pin_delete_desc">Usuń</string>
+</resources>

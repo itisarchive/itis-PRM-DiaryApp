@@ -2,14 +2,17 @@ package pl.edu.pja.kdudek.diaryapp.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.edu.pja.kdudek.diaryapp.data.DiaryRepository
 import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryEditState
+import pl.edu.pja.kdudek.diaryapp.R
 import javax.inject.Inject
 
 @HiltViewModel
@@ -17,8 +20,9 @@ class DiaryEditViewModel @Inject constructor(
     private val repository: DiaryRepository
 ) : ViewModel() {
 
+
     private val _state = MutableStateFlow<DiaryEditState>(DiaryEditState.Loading)
-    val state: StateFlow<DiaryEditState> = _state
+    val state: StateFlow<DiaryEditState> = _state.asStateFlow()
 
     fun loadEntry(entryId: String) {
         _state.value = DiaryEditState.Loading
@@ -30,7 +34,8 @@ class DiaryEditViewModel @Inject constructor(
                 } else {
                     throw Exception("Entry not found")
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                LogHelper.e(javaClass.simpleName, "Failed to load diary entry", e)
                 _state.update {
                     DiaryEditState.Data(
                         entry = DiaryEntry(
@@ -38,7 +43,7 @@ class DiaryEditViewModel @Inject constructor(
                             title = "",
                             content = ""
                         ),
-                        errorMessage = "Failed to load entry. Please try again."
+                        errorMessage = R.string.error_load_entry
                     )
                 }
             }
@@ -56,11 +61,12 @@ class DiaryEditViewModel @Inject constructor(
                 audioUri = updatedAudioUri
             )
             repository.updateEntry(updatedEntry)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            LogHelper.e(javaClass.simpleName, "Failed to save diary entry", e)
             _state.update {
                 DiaryEditState.Data(
                     entry = current,
-                    errorMessage = "Failed to save entry. Please try again."
+                    errorMessage = R.string.error_save_entry
                 )
             }
         }
@@ -70,11 +76,12 @@ class DiaryEditViewModel @Inject constructor(
         val currentId = (_state.value as? DiaryEditState.Data)?.entry?.id ?: return
         try {
             repository.deleteEntry(currentId)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            LogHelper.e(javaClass.simpleName, "Failed to delete diary entry", e)
             _state.update {
                 DiaryEditState.Data(
                     entry = (_state.value as DiaryEditState.Data).entry,
-                    errorMessage = "Failed to delete entry. Please try again."
+                    errorMessage = R.string.error_delete_entry
                 )
             }
         }

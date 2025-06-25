@@ -1,6 +1,7 @@
 package pl.edu.pja.kdudek.diaryapp.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,12 +12,14 @@ import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode.Idle
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddState
+import pl.edu.pja.kdudek.diaryapp.R
 import javax.inject.Inject
 
 @HiltViewModel
 class DiaryAddViewModel @Inject constructor(
     private val repository: DiaryRepository
 ) : ViewModel() {
+
 
     private val _state = MutableStateFlow<DiaryAddState>(DiaryAddState(mode = Idle))
     val state: StateFlow<DiaryAddState> = _state.asStateFlow()
@@ -43,11 +46,12 @@ class DiaryAddViewModel @Inject constructor(
         try {
             repository.addEntry(newEntry)
             _state.value = DiaryAddState(mode = Idle)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            LogHelper.e(javaClass.simpleName, "Failed to add diary entry", e)
             _state.update {
                 DiaryAddState(
                     mode = Idle,
-                    errorMessage = "Failed to add entry. Please try again."
+                    errorMessage = R.string.error_add_entry
                 )
             }
         }

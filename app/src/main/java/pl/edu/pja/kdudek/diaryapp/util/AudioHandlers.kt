@@ -6,10 +6,14 @@ import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.widget.Toast
+import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import pl.edu.pja.kdudek.diaryapp.R
 import java.io.File
+
+object AudioHandlers {
 
 fun startRecording(
     context: Context,
@@ -46,10 +50,11 @@ fun startRecording(
             onMediaRecorderChange(recorder)
             onAudioUriChange(File(outputFile.absolutePath).toUri().toString())
             onIsRecordingChange(true)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            LogHelper.e(javaClass.simpleName, "Failed to start recording", e)
             Toast.makeText(
                 context,
-                "Failed to start recording. Please try again.",
+                context.getString(R.string.error_start_recording),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -74,7 +79,9 @@ fun playRecording(
             prepareAsync()
         }
         onMediaPlayerChange(player)
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        LogHelper.e(javaClass.simpleName, "Failed to play recording", e)
+    }
     }
 }
 
@@ -90,7 +97,8 @@ fun deleteRecording(
     mediaRecorder?.let {
         try {
             it.stop()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            LogHelper.e(javaClass.simpleName, "Failed to stop and release recorder", e)
         }
         it.release()
     }
@@ -117,10 +125,11 @@ fun stopRecording(
     mediaRecorder?.apply {
         try {
             stop()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            LogHelper.e(javaClass.simpleName, "Failed to stop recording", e)
             Toast.makeText(
                 context,
-                "Failed to stop recording. Please try again.",
+                context.getString(R.string.error_stop_recording),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -128,4 +137,5 @@ fun stopRecording(
     }
     onMediaRecorderChange(null)
     onIsRecordingChange(false)
+}
 }

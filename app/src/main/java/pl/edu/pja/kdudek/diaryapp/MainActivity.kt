@@ -13,7 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -33,6 +33,7 @@ import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryEditViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryListViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryMapViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PinViewModel
+import pl.edu.pja.kdudek.diaryapp.R
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -42,6 +43,7 @@ class MainActivity : ComponentActivity() {
     private val addViewModel: DiaryAddViewModel by viewModels()
     private val editViewModel: DiaryEditViewModel by viewModels()
     private val mapViewModel: DiaryMapViewModel by viewModels()
+    private lateinit var navController: NavHostController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,6 +51,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             DiaryAppTheme {
                 val navController = rememberNavController()
+                this@MainActivity.navController = navController
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = backStackEntry?.destination?.route
 
@@ -61,12 +64,11 @@ class MainActivity : ComponentActivity() {
                     floatingActionButton = {
                         if (currentRoute == "/entries") {
                             SmallFloatingActionButton(
-                                onClick = { navController.navigate("/entries/add") },
-                                modifier = Modifier.scale(1.0f)
+                                onClick = { navController.navigate("/entries/add") }
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Add,
-                                    contentDescription = "Add Entry"
+                                    contentDescription = getString(R.string.add_entry_desc)
                                 )
                             }
                         }
@@ -134,5 +136,17 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         pinViewModel.lockSession()
         super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!pinViewModel.isUnlocked() && ::navController.isInitialized) {
+            val currentRoute = navController.currentDestination?.route
+            if (currentRoute != "/login") {
+                navController.navigate("/login") {
+                    popUpTo("/login") { inclusive = true }
+                }
+            }
+        }
     }
 }

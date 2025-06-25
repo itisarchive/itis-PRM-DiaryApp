@@ -34,18 +34,19 @@ fun DiaryMapScreen(
 
     LaunchedEffect(state) {
         if (state is DiaryMapState.Data && (state as DiaryMapState.Data).errorMessage != null) {
-            Toast.makeText(context, (state as DiaryMapState.Data).errorMessage, Toast.LENGTH_LONG)
+            val msgRes = (state as DiaryMapState.Data).errorMessage!!
+            Toast.makeText(context, context.getString(msgRes), Toast.LENGTH_LONG)
                 .show()
         }
     }
 
-    MapBox(
+    EntriesMap(
         state = state
     )
 }
 
 @Composable
-fun MapBox(
+private fun EntriesMap(
     state: DiaryMapState,
 ) {
     when (state) {
@@ -92,7 +93,7 @@ fun MapBox(
 
 @Preview(showBackground = true)
 @Composable
-fun MapBoxPreview() {
+fun EntriesMapPreview() {
     val sampleEntries = listOf(
         DiaryEntry(
             id = "1",
@@ -110,7 +111,7 @@ fun MapBoxPreview() {
         )
     )
     DiaryAppTheme {
-        MapBox(
+        EntriesMap(
             state = DiaryMapState.Data(sampleEntries, null)
         )
     }
