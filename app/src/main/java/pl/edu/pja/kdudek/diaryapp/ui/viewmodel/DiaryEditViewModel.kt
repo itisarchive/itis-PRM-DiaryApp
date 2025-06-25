@@ -2,7 +2,7 @@ package pl.edu.pja.kdudek.diaryapp.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import android.util.Log
+import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,7 +37,7 @@ class DiaryEditViewModel @Inject constructor(
                     throw Exception("Entry not found")
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to load diary entry", e)
+                LogHelper.e(TAG, "Failed to load diary entry", e)
                 _state.update {
                     DiaryEditState.Data(
                         entry = DiaryEntry(
@@ -64,7 +64,7 @@ class DiaryEditViewModel @Inject constructor(
             )
             repository.updateEntry(updatedEntry)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to save diary entry", e)
+            LogHelper.e(TAG, "Failed to save diary entry", e)
             _state.update {
                 DiaryEditState.Data(
                     entry = current,
@@ -79,7 +79,7 @@ class DiaryEditViewModel @Inject constructor(
         try {
             repository.deleteEntry(currentId)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to delete diary entry", e)
+            LogHelper.e(TAG, "Failed to delete diary entry", e)
             _state.update {
                 DiaryEditState.Data(
                     entry = (_state.value as DiaryEditState.Data).entry,

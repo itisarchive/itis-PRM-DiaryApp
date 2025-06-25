@@ -2,7 +2,7 @@ package pl.edu.pja.kdudek.diaryapp.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import android.util.Log
+import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +33,7 @@ class DiaryMapViewModel @Inject constructor(
                 val locEntries = allEntries.filter { it.latitude != null && it.longitude != null }
                 _state.update { DiaryMapState.Data(locEntries) }
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to load map entries", e)
+                LogHelper.e(TAG, "Failed to load map entries", e)
                 _state.update {
                     DiaryMapState.Data(
                         entries = emptyList(),
