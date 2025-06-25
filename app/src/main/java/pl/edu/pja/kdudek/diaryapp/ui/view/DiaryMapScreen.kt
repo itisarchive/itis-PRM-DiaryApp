@@ -45,7 +45,7 @@ fun DiaryMapScreen(
 }
 
 @Composable
-fun EntriesMap(
+private fun EntriesMap(
     state: DiaryMapState,
 ) {
     when (state) {
