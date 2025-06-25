@@ -13,7 +13,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -61,8 +60,7 @@ class MainActivity : ComponentActivity() {
                     floatingActionButton = {
                         if (currentRoute == "/entries") {
                             SmallFloatingActionButton(
-                                onClick = { navController.navigate("/entries/add") },
-                                modifier = Modifier.scale(1.0f)
+                                onClick = { navController.navigate("/entries/add") }
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Add,
