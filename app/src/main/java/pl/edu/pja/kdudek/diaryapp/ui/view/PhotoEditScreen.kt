@@ -43,20 +43,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import pl.edu.pja.kdudek.diaryapp.BuildConfig
 import java.io.File
 import pl.edu.pja.kdudek.diaryapp.ui.state.PhotoEditState
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PhotoEditViewModel
+import kotlin.math.max
+import kotlin.math.min
 
 @Composable
 fun PhotoEditScreen(
@@ -138,21 +143,28 @@ fun PhotoEditScreen(
                 ) { innerPadding ->
                     Column(modifier = Modifier.padding(innerPadding)) {
                         data.image?.let { bmp ->
+                            val canvasSizeState = remember { mutableStateOf(IntSize.Zero) }
                             Canvas(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f)
-                                    .pointerInput(data.currentColor, data.currentStrokeWidth) {
+                                    .onSizeChanged { canvasSizeState.value = it }
+                                    .pointerInput(data.currentColor, data.currentStrokeWidth, canvasSizeState.value) {
+                                        val (scale, offsetX, offsetY) = calculateImageTransform(
+                                            canvasSizeState.value,
+                                            bmp.width.toFloat(),
+                                            bmp.height.toFloat()
+                                        )
                                         detectDragGestures(
                                             onDragStart = { offset ->
-                                                currentPath =
-                                                    Path().apply { moveTo(offset.x, offset.y) }
+                                                val x = (offset.x - offsetX) / scale
+                                                val y = (offset.y - offsetY) / scale
+                                                currentPath = Path().apply { moveTo(x, y) }
                                             },
                                             onDrag = { change, _ ->
-                                                currentPath?.lineTo(
-                                                    change.position.x,
-                                                    change.position.y
-                                                )
+                                                val x = (change.position.x - offsetX) / scale
+                                                val y = (change.position.y - offsetY) / scale
+                                                currentPath?.lineTo(x, y)
                                                 change.consume()
                                             },
                                             onDragEnd = {
@@ -163,28 +175,38 @@ fun PhotoEditScreen(
                                         )
                                     }
                             ) {
-                                drawImage(bmp.asImageBitmap(), topLeft = Offset.Zero)
-                                for (drawing in data.drawings) {
-                                    drawPath(
-                                        path = drawing.path,
-                                        color = drawing.color,
-                                        style = Stroke(
-                                            width = drawing.strokeWidth,
-                                            cap = StrokeCap.Round,
-                                            join = StrokeJoin.Round
+                                val (scale, offsetX, offsetY) = calculateImageTransform(
+                                    canvasSizeState.value,
+                                    bmp.width.toFloat(),
+                                    bmp.height.toFloat()
+                                )
+                                withTransform({
+                                    translate(offsetX, offsetY)
+                                    scale(scale)
+                                }) {
+                                    drawImage(bmp.asImageBitmap())
+                                    for (drawing in data.drawings) {
+                                        drawPath(
+                                            path = drawing.path,
+                                            color = drawing.color,
+                                            style = Stroke(
+                                                width = drawing.strokeWidth,
+                                                cap = StrokeCap.Round,
+                                                join = StrokeJoin.Round
+                                            )
                                         )
-                                    )
-                                }
-                                currentPath?.let { path ->
-                                    drawPath(
-                                        path = path,
-                                        color = data.currentColor,
-                                        style = Stroke(
-                                            width = data.currentStrokeWidth,
-                                            cap = StrokeCap.Round,
-                                            join = StrokeJoin.Round
+                                    }
+                                    currentPath?.let { path ->
+                                        drawPath(
+                                            path = path,
+                                            color = data.currentColor,
+                                            style = Stroke(
+                                                width = data.currentStrokeWidth,
+                                                cap = StrokeCap.Round,
+                                                join = StrokeJoin.Round
+                                            )
                                         )
-                                    )
+                                    }
                                 }
                             }
                         }
@@ -237,4 +259,26 @@ fun PhotoEditScreen(
             }
         }
     }
+}
+
+private fun calculateImageTransform(
+    canvasSize: IntSize,
+    imageWidth: Float,
+    imageHeight: Float
+): Triple<Float, Float, Float> {
+    if (canvasSize.width == 0 || canvasSize.height == 0) {
+        return Triple(1f, 0f, 0f)
+    }
+    val widthRatio = canvasSize.width / imageWidth
+    val heightRatio = canvasSize.height / imageHeight
+    val scale = if (widthRatio >= 1f && heightRatio >= 1f) {
+        max(widthRatio, heightRatio)
+    } else {
+        min(widthRatio, heightRatio)
+    }
+    val scaledWidth = imageWidth * scale
+    val scaledHeight = imageHeight * scale
+    val offsetX = (canvasSize.width - scaledWidth) / 2f
+    val offsetY = (canvasSize.height - scaledHeight) / 2f
+    return Triple(scale, offsetX, offsetY)
 }

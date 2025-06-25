@@ -2,6 +2,7 @@ package pl.edu.pja.kdudek.diaryapp.ui.view
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import pl.edu.pja.kdudek.diaryapp.R
@@ -77,20 +79,28 @@ fun DiaryListItem(
         onClick = onClick
     ) {
         Row(modifier = Modifier.padding(8.dp)) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = entry.title,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = entry.content,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
             entry.photoUri?.let { photo ->
                 AsyncImage(
                     model = photo,
                     contentDescription = stringResource(id = R.string.entry_photo_desc),
                     modifier = Modifier
-                        .height(64.dp)
-                        .padding(end = 8.dp)
+                        .size(64.dp)
+                        .padding(start = 8.dp),
+                    contentScale = ContentScale.Crop
                 )
             }
-            Text(
-                text = entry.title,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f)
-            )
         }
     }
 }

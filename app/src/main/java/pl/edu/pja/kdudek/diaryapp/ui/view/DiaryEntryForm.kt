@@ -157,7 +157,8 @@ internal fun DiaryEntryForm(
                     painter = rememberAsyncImagePainter(model = photoUri),
                     contentDescription = stringResource(R.string.photo_preview_desc),
                     modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.FillWidth,
+                    alignment = Alignment.TopCenter
                 )
             }
         }
