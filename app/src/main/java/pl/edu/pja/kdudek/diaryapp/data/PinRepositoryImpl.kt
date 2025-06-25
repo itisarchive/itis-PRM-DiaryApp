@@ -7,6 +7,7 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
+import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -20,7 +21,8 @@ class PinRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : PinRepository {
 
-    companion object {
+    private companion object {
+        const val TAG = "PinRepositoryImpl"
         private const val KEY_ALIAS = "DiaryAppPinKey"
         private const val PREF_NAME = "pin_prefs"
         private const val PREF_KEY_ENCRYPTED_PIN = "encrypted_pin"
@@ -66,7 +68,8 @@ class PinRepositoryImpl @Inject constructor(
             cipher.init(Cipher.DECRYPT_MODE, secretKey, spec)
             val decryptedBytes = cipher.doFinal(encryptedBytes)
             String(decryptedBytes, Charsets.UTF_8)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            LogHelper.e(TAG, "Failed to decrypt stored pin", e)
             null
         }
     }

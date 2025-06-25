@@ -5,12 +5,17 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.tasks.await
 import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
+import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import javax.inject.Inject
 
 class DiaryRepositoryImpl @Inject constructor(
     private val db: FirebaseFirestore,
     private val storage: FirebaseStorage
 ) : DiaryRepository {
+
+    private companion object {
+        const val TAG = "DiaryRepositoryImpl"
+    }
 
     override suspend fun getAllEntries(): List<DiaryEntry> {
         val snapshot = db.collection("entries").get().await()
@@ -56,7 +61,8 @@ class DiaryRepositoryImpl @Inject constructor(
             existingEntry?.photoUri?.let { url ->
                 try {
                     storage.getReferenceFromUrl(url).delete().await()
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    LogHelper.e(TAG, "Failed to delete old photo", e)
                 }
             }
         } else {
@@ -73,7 +79,8 @@ class DiaryRepositoryImpl @Inject constructor(
             existingEntry?.audioUri?.let { url ->
                 try {
                     storage.getReferenceFromUrl(url).delete().await()
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    LogHelper.e(TAG, "Failed to delete old audio", e)
                 }
             }
         } else {
@@ -97,13 +104,15 @@ class DiaryRepositoryImpl @Inject constructor(
             entryData?.photoUri?.let { url ->
                 try {
                     storage.getReferenceFromUrl(url).delete().await()
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    LogHelper.e(TAG, "Failed to delete entry photo", e)
                 }
             }
             entryData?.audioUri?.let { url ->
                 try {
                     storage.getReferenceFromUrl(url).delete().await()
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    LogHelper.e(TAG, "Failed to delete entry audio", e)
                 }
             }
         }
