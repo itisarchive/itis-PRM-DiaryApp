@@ -22,13 +22,14 @@ import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryEditState
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryEditViewModel
+import androidx.navigation.NavHostController
 
 @Composable
 fun DiaryEditScreen(
+    navController: NavHostController,
     editViewModel: DiaryEditViewModel,
     entryId: String,
-    onEntrySavedOrDeleted: () -> Unit,
-    onPhotoClick: () -> Unit
+    onEntrySavedOrDeleted: () -> Unit
 ) {
     val state by editViewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -51,18 +52,27 @@ fun DiaryEditScreen(
             val entry = (state as DiaryEditState.Data).entry
             var title by remember { mutableStateOf(entry.title) }
             var content by remember { mutableStateOf(entry.content) }
+            var photoUri by remember { mutableStateOf(entry.photoUri) }
+
+            LaunchedEffect(navController.currentBackStackEntry) {
+                navController.currentBackStackEntry?.savedStateHandle?.get<String>("photoUri")?.let { uri ->
+                    photoUri = uri
+                    navController.currentBackStackEntry?.savedStateHandle?.remove<String>("photoUri")
+                }
+            }
             DiaryEntryEditForm(
                 initialTitle = title,
                 initialContent = content,
                 initialAudioUri = entry.audioUri,
+                photoUri = photoUri,
                 submitButtonText = stringResource(id = R.string.save),
-                onSubmit = { newTitle, newContent, newAudioUri, newPhotoUri ->
+                onSubmit = { newTitle, newContent, newAudioUri, _ ->
                     scope.launch {
                         editViewModel.saveEntry(
                             updatedTitle = newTitle,
                             updatedContent = newContent,
                             updatedAudioUri = newAudioUri,
-                            updatedPhotoUri = newPhotoUri
+                            updatedPhotoUri = photoUri
                         )
                         onEntrySavedOrDeleted()
                     }
@@ -75,7 +85,7 @@ fun DiaryEditScreen(
                 },
                 latitude = entry.latitude,
                 longitude = entry.longitude,
-                onPhotoClick = onPhotoClick
+                onPhotoClick = { navController.navigate("/entries/photoEdit") }
             )
         }
 
@@ -90,6 +100,7 @@ fun DiaryEntryEditForm(
     initialTitle: String,
     initialContent: String,
     initialAudioUri: String?,
+    photoUri: String?,
     submitButtonText: String,
     onSubmit: (String, String, String?, String?) -> Unit,
     onDelete: () -> Unit,
@@ -101,6 +112,7 @@ fun DiaryEntryEditForm(
         initialTitle = initialTitle,
         initialContent = initialContent,
         initialAudioUri = initialAudioUri,
+        photoUri = photoUri,
         submitButtonText = submitButtonText,
         onSubmit = onSubmit,
         extraButtons = {
@@ -133,6 +145,7 @@ fun DiaryEditScreenPreview() {
             initialTitle = sampleEntry.title,
             initialContent = sampleEntry.content,
             initialAudioUri = sampleEntry.audioUri,
+            photoUri = sampleEntry.photoUri,
             submitButtonText = stringResource(id = R.string.save),
             onSubmit = { _, _, _, _ -> },
             onDelete = {},

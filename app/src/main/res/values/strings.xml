@@ -25,6 +25,8 @@
     <string name="delete_recording_desc">Delete Recording</string>
     <string name="stop_recording_desc">Stop Recording</string>
     <string name="add_entry_desc">Add Entry</string>
+    <string name="add_photo_desc">Add photo</string>
+    <string name="photo_preview_desc">Photo preview</string>
     <string name="pin_enter">Enter PIN</string>
     <string name="pin_create">Set new PIN</string>
     <string name="pin_confirm">Confirm PIN</string>

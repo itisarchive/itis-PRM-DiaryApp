@@ -47,7 +47,7 @@ internal fun DiaryEntryForm(
     initialTitle: String,
     initialContent: String,
     initialAudioUri: String? = null,
-    initialPhotoUri: String? = null,
+    photoUri: String? = null,
     latitude: Double? = null,
     longitude: Double? = null,
     isEdit: Boolean = false,
@@ -59,7 +59,6 @@ internal fun DiaryEntryForm(
     var title by remember { mutableStateOf(initialTitle) }
     var content by remember { mutableStateOf(initialContent) }
     var audioUri by remember { mutableStateOf(initialAudioUri) }
-    var photoUri by remember { mutableStateOf(initialPhotoUri) }
     var isRecording by remember { mutableStateOf(false) }
     var mediaRecorder by remember { mutableStateOf<MediaRecorder?>(null) }
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
@@ -182,6 +181,7 @@ private fun DiaryEntryFormPreview() {
             initialTitle = "Sample Title",
             initialContent = "This is a sample content for the diary entry.",
             initialAudioUri = "dummy_audio_uri",
+            photoUri = null,
             submitButtonText = stringResource(id = R.string.save),
             onSubmit = { _, _, _, _ -> },
             onPhotoClick = {},
