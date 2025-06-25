@@ -27,6 +27,7 @@ import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryEditScreen
 import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryListScreen
 import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryMapScreen
 import pl.edu.pja.kdudek.diaryapp.ui.view.DiaryTopBar
+import pl.edu.pja.kdudek.diaryapp.ui.view.PhotoEditScreen
 import pl.edu.pja.kdudek.diaryapp.ui.view.PinLockScreen
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryAddViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryEditViewModel
@@ -98,14 +99,14 @@ class MainActivity : ComponentActivity() {
                         }
                         composable(route = "/entries/add") {
                             DiaryAddScreen(
+                                navController = navController,
                                 addViewModel = addViewModel,
                                 onEntryAdded = {
                                     navController.popBackStack(
                                         route = "/entries",
                                         inclusive = false
                                     )
-                                },
-                                onPhotoClick = { navController.navigate("/entries/photoEdit") }
+                                }
                             )
                         }
                         composable(
@@ -114,6 +115,7 @@ class MainActivity : ComponentActivity() {
                         ) { backStackEntry ->
                             val entryId = backStackEntry.arguments?.getString("id") ?: ""
                             DiaryEditScreen(
+                                navController = navController,
                                 editViewModel = editViewModel,
                                 entryId = entryId,
                                 onEntrySavedOrDeleted = {
@@ -121,12 +123,20 @@ class MainActivity : ComponentActivity() {
                                         route = "/entries",
                                         inclusive = false
                                     )
-                                },
-                                onPhotoClick = { navController.navigate("/entries/photoEdit") }
+                                }
                             )
                         }
                         composable(route = "/entries/map") {
                             DiaryMapScreen(mapViewModel = mapViewModel)
+                        }
+                        composable(route = "/entries/photoEdit") {
+                            PhotoEditScreen(
+                                onSave = { uri ->
+                                    navController.previousBackStackEntry?.savedStateHandle?.set("photoUri", uri.toString())
+                                    navController.popBackStack()
+                                },
+                                onCancel = { navController.popBackStack() }
+                            )
                         }
                     }
                 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavHostController
 import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.launch
 import pl.edu.pja.kdudek.diaryapp.R
@@ -23,15 +24,17 @@ import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryAddViewModel
 import pl.edu.pja.kdudek.diaryapp.util.getGeoLocation
 
 @Composable
+
 fun DiaryAddScreen(
+    navController: NavHostController,
     addViewModel: DiaryAddViewModel,
-    onEntryAdded: () -> Unit,
-    onPhotoClick: () -> Unit
+    onEntryAdded: () -> Unit
 ) {
     val state by addViewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var currentLocation by remember { mutableStateOf<LatLng?>(null) }
+    var photoUri by remember { mutableStateOf<String?>(null) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -49,6 +52,13 @@ fun DiaryAddScreen(
         currentLocation = getGeoLocation(context, permissionLauncher)
     }
 
+    LaunchedEffect(navController.currentBackStackEntry) {
+        navController.currentBackStackEntry?.savedStateHandle?.get<String>("photoUri")?.let { uri ->
+            photoUri = uri
+            navController.currentBackStackEntry?.savedStateHandle?.remove<String>("photoUri")
+        }
+    }
+
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { msgRes ->
             Toast.makeText(context, context.getString(msgRes), Toast.LENGTH_LONG).show()
@@ -60,20 +70,21 @@ fun DiaryAddScreen(
             DiaryAddForm(
                 latitude = currentLocation?.latitude,
                 longitude = currentLocation?.longitude,
-                onSubmit = { title, content, audioUri, photoUri ->
+                photoUri = photoUri,
+                onSubmit = { title, content, audio, photo ->
                     scope.launch {
                         addViewModel.addEntry(
                             title = title,
                             content = content,
-                            audioUri = audioUri,
-                            photoUri = photoUri,
+                            audioUri = audio,
+                            photoUri = photo,
                             latitude = currentLocation?.latitude,
                             longitude = currentLocation?.longitude
                         )
                         onEntryAdded()
                     }
                 },
-                onPhotoClick = onPhotoClick
+                onPhotoClick = { navController.navigate("/entries/photoEdit") }
             )
         }
 
@@ -87,23 +98,23 @@ fun DiaryAddScreen(
 private fun DiaryAddForm(
     latitude: Double?,
     longitude: Double?,
+    photoUri: String?,
     onSubmit: (String, String, String?, String?) -> Unit,
     onPhotoClick: () -> Unit
 ) {
     var title by remember { mutableStateOf("") }
     var content by remember { mutableStateOf("") }
     var audioUri by remember { mutableStateOf<String?>(null) }
-    var photoUri by remember { mutableStateOf<String?>(null) }
 
     DiaryEntryForm(
         initialTitle = title,
         initialContent = content,
+        photoUri = photoUri,
         submitButtonText = stringResource(id = R.string.add),
-        onSubmit = { newTitle, newContent, newAudioUri, newPhotoUri ->
+        onSubmit = { newTitle, newContent, newAudioUri, _ ->
             title = newTitle
             content = newContent
             audioUri = newAudioUri
-            photoUri = newPhotoUri
             onSubmit(title, content, audioUri, photoUri)
         },
         onPhotoClick = { onPhotoClick() },
@@ -119,6 +130,7 @@ fun DiaryAddScreenPreview() {
         DiaryAddForm(
             latitude = 52.0,
             longitude = 21.0,
+            photoUri = null,
             onSubmit = { _, _, _, _ -> },
             onPhotoClick = { }
         )
