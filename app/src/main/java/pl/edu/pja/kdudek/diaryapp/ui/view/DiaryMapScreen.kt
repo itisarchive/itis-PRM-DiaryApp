@@ -34,7 +34,8 @@ fun DiaryMapScreen(
 
     LaunchedEffect(state) {
         if (state is DiaryMapState.Data && (state as DiaryMapState.Data).errorMessage != null) {
-            Toast.makeText(context, (state as DiaryMapState.Data).errorMessage, Toast.LENGTH_LONG)
+            val msgRes = (state as DiaryMapState.Data).errorMessage!!
+            Toast.makeText(context, context.getString(msgRes), Toast.LENGTH_LONG)
                 .show()
         }
     }

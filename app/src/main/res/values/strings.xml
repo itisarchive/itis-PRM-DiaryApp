@@ -1,3 +1,33 @@
 <resources>
     <string name="app_name">DiaryApp</string>
+    <string name="error_add_entry">Failed to add entry. Please try again.</string>
+    <string name="error_load_entry">Failed to load entry. Please try again.</string>
+    <string name="error_save_entry">Failed to save entry. Please try again.</string>
+    <string name="error_delete_entry">Failed to delete entry. Please try again.</string>
+    <string name="error_load_entries">Failed to load entries. Please try again.</string>
+    <string name="error_start_recording">Failed to start recording. Please try again.</string>
+    <string name="error_stop_recording">Failed to stop recording. Please try again.</string>
+    <string name="error_invalid_pin">Incorrect PIN. Please try again.</string>
+    <string name="error_pin_mismatch">PINs do not match. Set the PIN again.</string>
+    <string name="error_location">Failed to fetch location.</string>
+    <string name="location_unavailable">Location cannot be displayed at the moment.</string>
+    <string name="entry_location_title">Entry location</string>
+    <string name="your_location">Your location</string>
+    <string name="title_label">Title</string>
+    <string name="content_label">Content</string>
+    <string name="add">Add</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="map">Map</string>
+    <string name="entry_photo_desc">Entry photo</string>
+    <string name="start_recording_desc">Start Recording</string>
+    <string name="play_recording_desc">Play Recording</string>
+    <string name="delete_recording_desc">Delete Recording</string>
+    <string name="stop_recording_desc">Stop Recording</string>
+    <string name="add_entry_desc">Add Entry</string>
+    <string name="pin_enter">Enter PIN</string>
+    <string name="pin_create">Set new PIN</string>
+    <string name="pin_confirm">Confirm PIN</string>
+    <string name="pin_unlocked">Unlocked</string>
+    <string name="pin_delete_desc">Delete</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import pl.edu.pja.kdudek.diaryapp.util.deleteRecording
@@ -21,6 +22,7 @@ import pl.edu.pja.kdudek.diaryapp.util.playRecording
 import pl.edu.pja.kdudek.diaryapp.util.startRecording
 import pl.edu.pja.kdudek.diaryapp.util.stopRecording
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
+import pl.edu.pja.kdudek.diaryapp.R
 
 @Composable
 internal fun AudioControls(
@@ -49,10 +51,10 @@ internal fun AudioControls(
                             onIsRecordingChange = onIsRecordingChange
                         )
                     }) {
-                    Icon(
-                        imageVector = Icons.Filled.Mic,
-                        contentDescription = "Start Recording"
-                    )
+        Icon(
+            imageVector = Icons.Filled.Mic,
+            contentDescription = stringResource(id = R.string.start_recording_desc)
+        )
                 }
             } else {
                 Button(
@@ -65,10 +67,10 @@ internal fun AudioControls(
                             onMediaPlayerChange = onMediaPlayerChange
                         )
                     }) {
-                    Icon(
-                        imageVector = Icons.Filled.PlayArrow,
-                        contentDescription = "Play Recording"
-                    )
+        Icon(
+            imageVector = Icons.Filled.PlayArrow,
+            contentDescription = stringResource(id = R.string.play_recording_desc)
+        )
                 }
                 Spacer(modifier = Modifier.weight(0.1f))
                 Button(
@@ -84,10 +86,10 @@ internal fun AudioControls(
                             onIsRecordingChange = onIsRecordingChange
                         )
                     }) {
-                    Icon(
-                        imageVector = Icons.Filled.Delete,
-                        contentDescription = "Delete Recording"
-                    )
+        Icon(
+            imageVector = Icons.Filled.Delete,
+            contentDescription = stringResource(id = R.string.delete_recording_desc)
+        )
                 }
             }
         } else {
@@ -101,10 +103,10 @@ internal fun AudioControls(
                         onIsRecordingChange = onIsRecordingChange
                     )
                 }) {
-                Icon(
-                    imageVector = Icons.Filled.Stop,
-                    contentDescription = "Stop Recording"
-                )
+        Icon(
+            imageVector = Icons.Filled.Stop,
+            contentDescription = stringResource(id = R.string.stop_recording_desc)
+        )
             }
         }
     }

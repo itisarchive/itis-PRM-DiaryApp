@@ -1,9 +1,11 @@
 package pl.edu.pja.kdudek.diaryapp.ui.state
 
+import androidx.annotation.StringRes
+
 data class PinState(
     val mode: PinMode = PinMode.ENTER,
     val enteredPin: String = "",
-    val errorMessage: String? = null
+    @StringRes val errorMessage: Int? = null
 )
 
 sealed interface PinMode {

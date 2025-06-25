@@ -43,7 +43,7 @@ fun DiaryTopBar(
             IconButton(onClick = onMapClick) {
                 Icon(
                     imageVector = Icons.Default.Map,
-                    contentDescription = "Map"
+                    contentDescription = stringResource(id = R.string.map)
                 )
             }
         },

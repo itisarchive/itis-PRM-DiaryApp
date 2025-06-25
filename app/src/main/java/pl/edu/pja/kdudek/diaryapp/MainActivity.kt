@@ -32,6 +32,7 @@ import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryEditViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryListViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryMapViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PinViewModel
+import pl.edu.pja.kdudek.diaryapp.R
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -64,7 +65,7 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Add,
-                                    contentDescription = "Add Entry"
+                                    contentDescription = getString(R.string.add_entry_desc)
                                 )
                             }
                         }

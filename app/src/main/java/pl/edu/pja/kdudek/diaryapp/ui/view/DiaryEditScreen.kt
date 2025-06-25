@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.launch
@@ -20,6 +21,7 @@ import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryEditState
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryEditViewModel
+import pl.edu.pja.kdudek.diaryapp.R
 
 @Composable
 fun DiaryEditScreen(
@@ -37,7 +39,8 @@ fun DiaryEditScreen(
 
     LaunchedEffect(state) {
         if (state is DiaryEditState.Data && (state as DiaryEditState.Data).errorMessage != null) {
-            Toast.makeText(context, (state as DiaryEditState.Data).errorMessage, Toast.LENGTH_LONG)
+            val msgRes = (state as DiaryEditState.Data).errorMessage!!
+            Toast.makeText(context, context.getString(msgRes), Toast.LENGTH_LONG)
                 .show()
         }
     }
@@ -51,7 +54,7 @@ fun DiaryEditScreen(
                 initialTitle = title,
                 initialContent = content,
                 initialAudioUri = entry.audioUri,
-                submitButtonText = "Save",
+                submitButtonText = stringResource(id = R.string.save),
                 onSubmit = { newTitle, newContent, newAudioUri ->
                     scope.launch {
                         editViewModel.saveEntry(newTitle, newContent, newAudioUri)
@@ -97,7 +100,7 @@ fun DiaryEntryEditForm(
                 onClick = { onDelete() },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
             ) {
-                Text("Delete")
+                Text(stringResource(id = R.string.delete))
             }
         },
         latitude = latitude,
@@ -121,7 +124,7 @@ fun DiaryEditScreenPreview() {
             initialTitle = sampleEntry.title,
             initialContent = sampleEntry.content,
             initialAudioUri = sampleEntry.audioUri,
-            submitButtonText = "Save",
+            submitButtonText = stringResource(id = R.string.save),
             onSubmit = { _, _, _ -> },
             onDelete = {},
             latitude = sampleEntry.latitude,

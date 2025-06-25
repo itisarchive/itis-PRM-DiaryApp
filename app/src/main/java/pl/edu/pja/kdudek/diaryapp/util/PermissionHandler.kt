@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.tasks.await
+import pl.edu.pja.kdudek.diaryapp.R
 
 suspend fun getGeoLocation(
     context: Context,
@@ -35,7 +36,7 @@ suspend fun getGeoLocation(
                 return LatLng(it.latitude, it.longitude)
             }
         } catch (_: Exception) {
-            Toast.makeText(context, "Nie udało się pobrać lokalizacji.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.error_location), Toast.LENGTH_SHORT).show()
         }
     }
     return null

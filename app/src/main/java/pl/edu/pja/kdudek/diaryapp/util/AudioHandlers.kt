@@ -10,6 +10,7 @@ import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import pl.edu.pja.kdudek.diaryapp.R
 import java.io.File
 
 private const val TAG = "AudioHandlers"
@@ -53,7 +54,7 @@ fun startRecording(
             LogHelper.e(TAG, "Failed to start recording", e)
             Toast.makeText(
                 context,
-                "Failed to start recording. Please try again.",
+                context.getString(R.string.error_start_recording),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -128,7 +129,7 @@ fun stopRecording(
             LogHelper.e(TAG, "Failed to stop recording", e)
             Toast.makeText(
                 context,
-                "Failed to stop recording. Please try again.",
+                context.getString(R.string.error_stop_recording),
                 Toast.LENGTH_LONG
             ).show()
         }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.edu.pja.kdudek.diaryapp.data.DiaryRepository
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryMapState
+import pl.edu.pja.kdudek.diaryapp.R
 import javax.inject.Inject
 
 @HiltViewModel
@@ -37,7 +38,7 @@ class DiaryMapViewModel @Inject constructor(
                 _state.update {
                     DiaryMapState.Data(
                         entries = emptyList(),
-                        errorMessage = "Failed to load entries. Please try again."
+                        errorMessage = R.string.error_load_entries
                     )
                 }
             }
