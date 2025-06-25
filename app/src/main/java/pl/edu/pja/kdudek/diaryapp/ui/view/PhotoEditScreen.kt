@@ -53,10 +53,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import androidx.core.net.toUri
+import pl.edu.pja.kdudek.diaryapp.BuildConfig
+import java.io.File
 import pl.edu.pja.kdudek.diaryapp.ui.state.PhotoEditState
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PhotoEditViewModel
-import java.io.File
 
 @Composable
 fun PhotoEditScreen(
@@ -84,11 +84,17 @@ fun PhotoEditScreen(
             Text(text = "Brak zdjęcia. Zrób zdjęcie, aby kontynuować.")
             Spacer(modifier = Modifier.height(16.dp))
             Button(onClick = {
-                val tempFile =
-                    File(context.cacheDir, "photo_${'$'}{System.currentTimeMillis()}.jpg")
-                photoUri =
-                    FileProvider.getUriForFile(context, "${context.packageName}.provider", tempFile)
-                cameraLauncher.launch(File(tempFile.absolutePath).toUri())
+                val tempFile = File.createTempFile(
+                    "photo_${System.currentTimeMillis()}_",
+                    ".jpg",
+                    context.cacheDir
+                )
+                photoUri = FileProvider.getUriForFile(
+                    context,
+                    "${BuildConfig.APPLICATION_ID}.provider",
+                    tempFile
+                )
+                cameraLauncher.launch(photoUri)
             }) {
                 Icon(imageVector = Icons.Default.Camera, contentDescription = "Zrób zdjęcie")
                 Text(text = " Zrób zdjęcie")
