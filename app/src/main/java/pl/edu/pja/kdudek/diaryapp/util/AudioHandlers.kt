@@ -14,6 +14,10 @@ import java.io.File
 
 private const val TAG = "AudioHandlers"
 
+// MediaRecorder is flagged as deprecated from API 34. For now it is still
+// supported and stable so this app continues to use it. A future improvement
+// could migrate to `androidx.media3`'s recording APIs when they mature.
+
 fun startRecording(
     context: Context,
     onMediaRecorderChange: (MediaRecorder?) -> Unit,
@@ -33,12 +37,15 @@ fun startRecording(
             permission
         ) == PackageManager.PERMISSION_GRANTED
     ) {
+        var recorder: MediaRecorder? = null
+        val outputFile = File(
+            context.cacheDir,
+            "audio_temp_${'$'}{System.currentTimeMillis()}.m4a"
+        )
         try {
-            val outputFile =
-                File(context.cacheDir, "audio_temp_${'$'}{System.currentTimeMillis()}.m4a")
-
             @Suppress("DEPRECATION")
-            val recorder = MediaRecorder().apply {
+            MediaRecorder().apply {
+                recorder = this
                 setAudioSource(MediaRecorder.AudioSource.MIC)
                 setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
                 setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
@@ -46,8 +53,10 @@ fun startRecording(
                 prepare()
                 start()
             }
+            // The caller takes ownership of the MediaRecorder and must release it
             onMediaRecorderChange(recorder)
-            onAudioUriChange(File(outputFile.absolutePath).toUri().toString())
+            recorder = null
+            onAudioUriChange(outputFile.toUri().toString())
             onIsRecordingChange(true)
         } catch (e: Exception) {
             LogHelper.e(TAG, "Failed to start recording", e)
@@ -56,6 +65,9 @@ fun startRecording(
                 "Failed to start recording. Please try again.",
                 Toast.LENGTH_LONG
             ).show()
+        } finally {
+            // Ensure recorder is freed if setup failed
+            recorder?.release()
         }
     }
 }
@@ -66,9 +78,10 @@ fun playRecording(
     currentPlayer: MediaPlayer?,
     onMediaPlayerChange: (MediaPlayer?) -> Unit
 ) {
+    var player: MediaPlayer? = null
     try {
         currentPlayer?.release()
-        val player = MediaPlayer().apply {
+        player = MediaPlayer().apply {
             setDataSource(context, audioUri.toUri())
             setOnPreparedListener { it.start() }
             setOnCompletionListener { mp ->
@@ -77,9 +90,14 @@ fun playRecording(
             }
             prepareAsync()
         }
+        // The caller is responsible for releasing this MediaPlayer later
         onMediaPlayerChange(player)
+        player = null
     } catch (e: Exception) {
         LogHelper.e(TAG, "Failed to play recording", e)
+    } finally {
+        // Release the player if setup did not complete successfully
+        player?.release()
     }
     }
 }
@@ -93,6 +111,7 @@ fun deleteRecording(
     onAudioUriChange: (String?) -> Unit,
     onIsRecordingChange: (Boolean) -> Unit
 ) {
+    // Stop and release any active recorder/player before clearing state
     mediaRecorder?.let {
         try {
             it.stop()
@@ -121,6 +140,7 @@ fun stopRecording(
     onMediaRecorderChange: (MediaRecorder?) -> Unit,
     onIsRecordingChange: (Boolean) -> Unit
 ) {
+    // Stop recording if active and free the recorder
     mediaRecorder?.apply {
         try {
             stop()
