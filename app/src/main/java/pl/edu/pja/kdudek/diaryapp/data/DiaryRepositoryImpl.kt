@@ -20,6 +20,13 @@ class DiaryRepositoryImpl @Inject constructor(
         const val AUDIO_FOLDER = "audio"
     }
 
+    private suspend fun uploadFile(localUri: String, storagePath: String): String {
+        val fileRef = storage.reference.child(storagePath)
+        fileRef.putFile(localUri.toUri()).await()
+        val downloadUrl = fileRef.downloadUrl.await()
+        return downloadUrl.toString()
+    }
+
     override suspend fun getAllEntries(): List<DiaryEntry> {
         val snapshot = db.collection(COLLECTION_ENTRIES).get().await()
         val entriesList = snapshot.toObjects(DiaryEntry::class.java)
@@ -40,16 +47,12 @@ class DiaryRepositoryImpl @Inject constructor(
         val newId = newDocRef.id
         var entryToSave = entry.copy(id = newId)
         entry.photoUri?.let { localPhotoUri ->
-            val imageRef = storage.reference.child("$IMAGES_FOLDER/${newId}.jpg")
-            imageRef.putFile(localPhotoUri.toUri()).await()
-            val downloadUrl = imageRef.downloadUrl.await()
-            entryToSave = entryToSave.copy(photoUri = downloadUrl.toString())
+            val newUrl = uploadFile(localPhotoUri, "$IMAGES_FOLDER/${newId}.jpg")
+            entryToSave = entryToSave.copy(photoUri = newUrl)
         }
         entry.audioUri?.let { localAudioUri ->
-            val audioRef = storage.reference.child("$AUDIO_FOLDER/${newId}.m4a")
-            audioRef.putFile(localAudioUri.toUri()).await()
-            val downloadUrl = audioRef.downloadUrl.await()
-            entryToSave = entryToSave.copy(audioUri = downloadUrl.toString())
+            val newUrl = uploadFile(localAudioUri, "$AUDIO_FOLDER/${newId}.m4a")
+            entryToSave = entryToSave.copy(audioUri = newUrl)
         }
         newDocRef.set(entryToSave).await()
     }
@@ -71,10 +74,8 @@ class DiaryRepositoryImpl @Inject constructor(
         } else {
             entry.photoUri?.let { photo ->
                 if (!photo.startsWith("http")) {
-                    val imageRef = storage.reference.child("$IMAGES_FOLDER/${entry.id}.jpg")
-                    imageRef.putFile(photo.toUri()).await()
-                    val downloadUrl = imageRef.downloadUrl.await()
-                    updatedEntry = updatedEntry.copy(photoUri = downloadUrl.toString())
+                    val newUrl = uploadFile(photo, "$IMAGES_FOLDER/${entry.id}.jpg")
+                    updatedEntry = updatedEntry.copy(photoUri = newUrl)
                 }
             }
         }
@@ -89,10 +90,8 @@ class DiaryRepositoryImpl @Inject constructor(
         } else {
             entry.audioUri?.let { audio ->
                 if (!audio.startsWith("http")) {
-                    val audioRef = storage.reference.child("$AUDIO_FOLDER/${entry.id}.m4a")
-                    audioRef.putFile(audio.toUri()).await()
-                    val downloadUrl = audioRef.downloadUrl.await()
-                    updatedEntry = updatedEntry.copy(audioUri = downloadUrl.toString())
+                    val newUrl = uploadFile(audio, "$AUDIO_FOLDER/${entry.id}.m4a")
+                    updatedEntry = updatedEntry.copy(audioUri = newUrl)
                 }
             }
         }
