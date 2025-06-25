@@ -52,12 +52,21 @@ class DiaryRepositoryImpl @Inject constructor(
         val existingEntry = existingSnapshot.toObject(DiaryEntry::class.java)
 
         var updatedEntry = entry
-        entry.photoUri?.let { photo ->
-            if (!photo.startsWith("http")) {
-                val imageRef = storage.reference.child("images/${entry.id}.jpg")
-                imageRef.putFile(photo.toUri()).await()
-                val downloadUrl = imageRef.downloadUrl.await()
-                updatedEntry = updatedEntry.copy(photoUri = downloadUrl.toString())
+        if (entry.photoUri == null) {
+            existingEntry?.photoUri?.let { url ->
+                try {
+                    storage.getReferenceFromUrl(url).delete().await()
+                } catch (_: Exception) {
+                }
+            }
+        } else {
+            entry.photoUri?.let { photo ->
+                if (!photo.startsWith("http")) {
+                    val imageRef = storage.reference.child("images/${entry.id}.jpg")
+                    imageRef.putFile(photo.toUri()).await()
+                    val downloadUrl = imageRef.downloadUrl.await()
+                    updatedEntry = updatedEntry.copy(photoUri = downloadUrl.toString())
+                }
             }
         }
         if (entry.audioUri == null) {
