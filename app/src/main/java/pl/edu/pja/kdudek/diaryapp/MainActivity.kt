@@ -33,6 +33,7 @@ import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryAddViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryEditViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryListViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryMapViewModel
+import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PhotoEditViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PinViewModel
 
 @AndroidEntryPoint
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
     private val addViewModel: DiaryAddViewModel by viewModels()
     private val editViewModel: DiaryEditViewModel by viewModels()
     private val mapViewModel: DiaryMapViewModel by viewModels()
+    private val photoEditViewModel: PhotoEditViewModel by viewModels()
     private lateinit var navController: NavHostController
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -135,7 +137,8 @@ class MainActivity : ComponentActivity() {
                                     navController.previousBackStackEntry?.savedStateHandle?.set("photoUri", uri.toString())
                                     navController.popBackStack()
                                 },
-                                onCancel = { navController.popBackStack() }
+                                onCancel = { navController.popBackStack() },
+                                viewModel = photoEditViewModel
                             )
                         }
                     }
