@@ -14,12 +14,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import pl.edu.pja.kdudek.diaryapp.util.AudioHandlers
-import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.R
+import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
+import pl.edu.pja.kdudek.diaryapp.util.AudioHandler
 
 @Composable
 internal fun AudioControls(
@@ -41,39 +41,39 @@ internal fun AudioControls(
                 Button(
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        AudioHandlers.startRecording(
+                        AudioHandler.startRecording(
                             context = context,
                             onMediaRecorderChange = onMediaRecorderChange,
                             onAudioUriChange = onAudioUriChange,
                             onIsRecordingChange = onIsRecordingChange
                         )
                     }) {
-        Icon(
-            imageVector = Icons.Filled.Mic,
-            contentDescription = stringResource(id = R.string.start_recording_desc)
-        )
+                    Icon(
+                        imageVector = Icons.Filled.Mic,
+                        contentDescription = stringResource(id = R.string.start_recording_desc)
+                    )
                 }
             } else {
                 Button(
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        AudioHandlers.playRecording(
+                        AudioHandler.playRecording(
                             context = context,
                             audioUri = audioUri,
                             currentPlayer = mediaPlayer,
                             onMediaPlayerChange = onMediaPlayerChange
                         )
                     }) {
-        Icon(
-            imageVector = Icons.Filled.PlayArrow,
-            contentDescription = stringResource(id = R.string.play_recording_desc)
-        )
+                    Icon(
+                        imageVector = Icons.Filled.PlayArrow,
+                        contentDescription = stringResource(id = R.string.play_recording_desc)
+                    )
                 }
                 Spacer(modifier = Modifier.weight(0.1f))
                 Button(
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        AudioHandlers.deleteRecording(
+                        AudioHandler.deleteRecording(
                             mediaRecorder = mediaRecorder,
                             onMediaRecorderChange = onMediaRecorderChange,
                             mediaPlayer = mediaPlayer,
@@ -83,27 +83,27 @@ internal fun AudioControls(
                             onIsRecordingChange = onIsRecordingChange
                         )
                     }) {
-        Icon(
-            imageVector = Icons.Filled.Delete,
-            contentDescription = stringResource(id = R.string.delete_recording_desc)
-        )
+                    Icon(
+                        imageVector = Icons.Filled.Delete,
+                        contentDescription = stringResource(id = R.string.delete_recording_desc)
+                    )
                 }
             }
         } else {
             Button(
                 modifier = Modifier.weight(1f),
                 onClick = {
-                    AudioHandlers.stopRecording(
+                    AudioHandler.stopRecording(
                         context = context,
                         mediaRecorder = mediaRecorder,
                         onMediaRecorderChange = onMediaRecorderChange,
                         onIsRecordingChange = onIsRecordingChange
                     )
                 }) {
-        Icon(
-            imageVector = Icons.Filled.Stop,
-            contentDescription = stringResource(id = R.string.stop_recording_desc)
-        )
+                Icon(
+                    imageVector = Icons.Filled.Stop,
+                    contentDescription = stringResource(id = R.string.stop_recording_desc)
+                )
             }
         }
     }

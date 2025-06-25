@@ -27,17 +27,17 @@ suspend fun getGeoLocation(
         return null
     }
 
-    if (fineGranted || coarseGranted) {
-        try {
-            val client = LocationServices.getFusedLocationProviderClient(context)
-            val location =
-                client.lastLocation.await()
-            location?.let {
-                return LatLng(it.latitude, it.longitude)
-            }
-        } catch (_: Exception) {
-            Toast.makeText(context, context.getString(R.string.error_location), Toast.LENGTH_SHORT).show()
+    try {
+        val client = LocationServices.getFusedLocationProviderClient(context)
+        val location =
+            client.lastLocation.await()
+        location?.let {
+            return LatLng(it.latitude, it.longitude)
         }
+    } catch (_: Exception) {
+        Toast.makeText(context, context.getString(R.string.error_location), Toast.LENGTH_SHORT)
+            .show()
     }
+
     return null
 }

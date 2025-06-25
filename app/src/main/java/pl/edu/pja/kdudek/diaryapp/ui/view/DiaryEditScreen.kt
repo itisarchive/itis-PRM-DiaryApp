@@ -13,15 +13,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.launch
+import pl.edu.pja.kdudek.diaryapp.R
 import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryEditState
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryEditViewModel
-import pl.edu.pja.kdudek.diaryapp.R
 
 @Composable
 fun DiaryEditScreen(

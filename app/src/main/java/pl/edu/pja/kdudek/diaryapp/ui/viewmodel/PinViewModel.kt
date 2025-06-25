@@ -5,10 +5,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import pl.edu.pja.kdudek.diaryapp.R
 import pl.edu.pja.kdudek.diaryapp.data.PinRepository
 import pl.edu.pja.kdudek.diaryapp.ui.state.PinMode
 import pl.edu.pja.kdudek.diaryapp.ui.state.PinState
-import pl.edu.pja.kdudek.diaryapp.R
 import javax.inject.Inject
 
 @HiltViewModel

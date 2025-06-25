@@ -22,11 +22,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import pl.edu.pja.kdudek.diaryapp.R
 import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryListState
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryListViewModel
-import pl.edu.pja.kdudek.diaryapp.R
 
 @Composable
 fun DiaryListScreen(
@@ -35,6 +35,10 @@ fun DiaryListScreen(
 ) {
     val state by listViewModel.state.collectAsState()
     val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        listViewModel.loadEntries()
+    }
 
     LaunchedEffect(state) {
         if (state is DiaryListState.Data && (state as DiaryListState.Data).errorMessage != null) {

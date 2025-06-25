@@ -71,7 +71,7 @@ class DiaryRepositoryImpl @Inject constructor(
                 }
             }
         } else {
-            entry.photoUri?.let { photo ->
+            entry.photoUri.let { photo ->
                 if (!photo.startsWith("http")) {
                     val newUrl = uploadFile(photo, "$IMAGES_FOLDER/${entry.id}.jpg")
                     updatedEntry = updatedEntry.copy(photoUri = newUrl)
@@ -87,7 +87,7 @@ class DiaryRepositoryImpl @Inject constructor(
                 }
             }
         } else {
-            entry.audioUri?.let { audio ->
+            entry.audioUri.let { audio ->
                 if (!audio.startsWith("http")) {
                     val newUrl = uploadFile(audio, "$AUDIO_FOLDER/${entry.id}.m4a")
                     updatedEntry = updatedEntry.copy(audioUri = newUrl)

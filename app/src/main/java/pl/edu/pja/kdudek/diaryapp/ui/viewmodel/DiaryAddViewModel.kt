@@ -1,18 +1,18 @@
 package pl.edu.pja.kdudek.diaryapp.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
-import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import pl.edu.pja.kdudek.diaryapp.R
 import pl.edu.pja.kdudek.diaryapp.data.DiaryRepository
 import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode.Idle
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddState
-import pl.edu.pja.kdudek.diaryapp.R
+import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import javax.inject.Inject
 
 @HiltViewModel
@@ -21,7 +21,7 @@ class DiaryAddViewModel @Inject constructor(
 ) : ViewModel() {
 
 
-    private val _state = MutableStateFlow<DiaryAddState>(DiaryAddState(mode = Idle))
+    private val _state = MutableStateFlow(DiaryAddState(mode = Idle))
     val state: StateFlow<DiaryAddState> = _state.asStateFlow()
 
     fun resetState() {
