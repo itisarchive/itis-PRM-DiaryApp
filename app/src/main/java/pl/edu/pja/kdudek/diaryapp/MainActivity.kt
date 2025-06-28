@@ -35,6 +35,7 @@ import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryListViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryMapViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PhotoEditViewModel
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.PinViewModel
+import pl.edu.pja.kdudek.diaryapp.util.decodeToUri
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -131,10 +132,24 @@ class MainActivity : ComponentActivity() {
                         composable(route = "/entries/map") {
                             DiaryMapScreen(mapViewModel = mapViewModel)
                         }
-                        composable(route = "/entries/photoEdit") {
+                        composable(
+                            route = "/entries/photoEdit?uri={uri}",
+                            arguments = listOf(
+                                navArgument("uri") {
+                                    type = NavType.StringType
+                                    nullable = true
+                                    defaultValue = null
+                                }
+                            )
+                        ) { backStackEntry ->
+                            val encoded = backStackEntry.arguments?.getString("uri")
+                            val initialUri = encoded?.decodeToUri()
                             PhotoEditScreen(
+                                initialUri = initialUri,
                                 onSave = { uri ->
-                                    navController.previousBackStackEntry?.savedStateHandle?.set("photoUri", uri.toString())
+                                    navController.previousBackStackEntry
+                                        ?.savedStateHandle
+                                        ?.set("photoUri", uri.toString())
                                     navController.popBackStack()
                                 },
                                 onCancel = { navController.popBackStack() },
@@ -156,7 +171,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         if (!pinViewModel.isUnlocked() && ::navController.isInitialized) {
             val currentRoute = navController.currentDestination?.route
-            if (currentRoute != "/login" && currentRoute != "/entries/photoEdit") {
+            if (currentRoute != "/login" && currentRoute?.startsWith("/entries/photoEdit") == false) {
                 navController.navigate("/login") {
                     popUpTo("/login") { inclusive = true }
                 }

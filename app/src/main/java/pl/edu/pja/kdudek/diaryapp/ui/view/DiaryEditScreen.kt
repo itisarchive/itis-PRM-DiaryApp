@@ -1,5 +1,6 @@
 package pl.edu.pja.kdudek.diaryapp.ui.view
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -16,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.net.toUri
 import kotlinx.coroutines.launch
 import pl.edu.pja.kdudek.diaryapp.R
 import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
@@ -23,6 +25,8 @@ import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryEditState
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryEditViewModel
 import androidx.navigation.NavHostController
+import pl.edu.pja.kdudek.diaryapp.util.encodeForRoute
+import java.net.URLEncoder
 
 @Composable
 fun DiaryEditScreen(
@@ -85,7 +89,12 @@ fun DiaryEditScreen(
                 },
                 latitude = entry.latitude,
                 longitude = entry.longitude,
-                onPhotoClick = { navController.navigate("/entries/photoEdit") }
+                onPhotoClick = {
+                    val route = photoUri?.let {
+                        "/entries/photoEdit?uri=${it.toUri().encodeForRoute()}"
+                    } ?: "/entries/photoEdit"
+                    navController.navigate(route)
+                }
             )
         }
 

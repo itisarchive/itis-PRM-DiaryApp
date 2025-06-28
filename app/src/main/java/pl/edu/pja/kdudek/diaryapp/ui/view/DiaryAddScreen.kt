@@ -1,5 +1,6 @@
 package pl.edu.pja.kdudek.diaryapp.ui.view
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,7 +22,9 @@ import pl.edu.pja.kdudek.diaryapp.R
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode
 import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryAddViewModel
+import pl.edu.pja.kdudek.diaryapp.util.encodeForRoute
 import pl.edu.pja.kdudek.diaryapp.util.getGeoLocation
+import androidx.core.net.toUri
 
 @Composable
 
@@ -84,7 +87,12 @@ fun DiaryAddScreen(
                         onEntryAdded()
                     }
                 },
-                onPhotoClick = { navController.navigate("/entries/photoEdit") }
+                onPhotoClick = {
+                    val route = photoUri?.let {
+                        "/entries/photoEdit?uri=${it.toUri().encodeForRoute()}"
+                    } ?: "/entries/photoEdit"
+                    navController.navigate(route)
+                }
             )
         }
 

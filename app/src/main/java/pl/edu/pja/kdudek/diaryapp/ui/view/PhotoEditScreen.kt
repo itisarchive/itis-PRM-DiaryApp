@@ -182,7 +182,7 @@ fun PhotoEditScreen(
                                 )
                                 withTransform({
                                     translate(offsetX, offsetY)
-                                    scale(scale)
+                                    scale(scale, scale, Offset.Zero)
                                 }) {
                                     drawImage(bmp.asImageBitmap())
                                     for (drawing in data.drawings) {
@@ -230,13 +230,6 @@ fun PhotoEditScreen(
                                 }
                             }
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = "Rozmiar pędzla:")
-                            Slider(
-                                value = data.currentStrokeWidth,
-                                onValueChange = { viewModel.setStrokeWidth(it) },
-                                valueRange = 1f..30f,
-                                modifier = Modifier.weight(1f)
-                            )
                             IconButton(onClick = { viewModel.undoLast() }) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.Undo,

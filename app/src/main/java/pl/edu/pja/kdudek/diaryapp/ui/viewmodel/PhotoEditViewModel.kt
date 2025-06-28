@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pl.edu.pja.kdudek.diaryapp.ui.model.Drawing
 import pl.edu.pja.kdudek.diaryapp.ui.state.PhotoEditState
+import java.net.URL
 
 class PhotoEditViewModel : ViewModel() {
 
@@ -40,8 +41,17 @@ class PhotoEditViewModel : ViewModel() {
             val previous = _state.value
             _state.value = PhotoEditState.Loading
             val bmp = withContext(Dispatchers.IO) {
-                context.contentResolver.openInputStream(uri)?.use { input ->
-                    BitmapFactory.decodeStream(input)
+                when (uri.scheme) {
+                    "http", "https" -> {
+                        URL(uri.toString()).openStream().use { input ->
+                            BitmapFactory.decodeStream(input)
+                        }
+                    }
+                    else -> {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            BitmapFactory.decodeStream(input)
+                        }
+                    }
                 }
             }
             val drawings = (previous as? PhotoEditState.Data)?.drawings ?: emptyList()
