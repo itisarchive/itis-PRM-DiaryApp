@@ -12,6 +12,7 @@ import pl.edu.pja.kdudek.diaryapp.data.DiaryRepository
 import pl.edu.pja.kdudek.diaryapp.data.DiaryRepositoryImpl
 import pl.edu.pja.kdudek.diaryapp.data.PinRepository
 import pl.edu.pja.kdudek.diaryapp.data.PinRepositoryImpl
+import pl.edu.pja.kdudek.diaryapp.util.GeofenceManager
 import javax.inject.Singleton
 
 @Module
@@ -44,4 +45,11 @@ object AppModule {
     fun providePinRepository(@ApplicationContext context: Context): PinRepository {
         return PinRepositoryImpl(context)
     }
+
+    @Provides
+    @Singleton
+    fun provideGeofenceManager(
+        @ApplicationContext ctx: Context,
+        repo: DiaryRepository
+    ) = GeofenceManager(ctx, repo)
 }

@@ -27,6 +27,8 @@
     <string name="add_entry_desc">Add Entry</string>
     <string name="add_photo_desc">Add photo</string>
     <string name="photo_preview_desc">Photo preview</string>
+    <string name="geofence_channel_name">Diary geofencing</string>
+    <string name="geofence_notification">You\'re in the vicinity of ine of your diary entries</string>
     <string name="pin_enter">Enter PIN</string>
     <string name="pin_create">Set new PIN</string>
     <string name="pin_confirm">Confirm PIN</string>

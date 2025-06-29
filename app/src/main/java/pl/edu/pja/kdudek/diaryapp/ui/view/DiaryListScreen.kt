@@ -89,7 +89,8 @@ fun DiaryListItem(
                 Text(
                     text = entry.content,
                     maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
             entry.photoUri?.let { photo ->

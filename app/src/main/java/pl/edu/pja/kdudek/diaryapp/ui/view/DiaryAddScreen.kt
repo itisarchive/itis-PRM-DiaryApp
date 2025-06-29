@@ -1,6 +1,5 @@
 package pl.edu.pja.kdudek.diaryapp.ui.view
 
-import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -11,10 +10,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.net.toUri
 import androidx.navigation.NavHostController
 import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.launch
@@ -24,7 +25,6 @@ import pl.edu.pja.kdudek.diaryapp.ui.theme.DiaryAppTheme
 import pl.edu.pja.kdudek.diaryapp.ui.viewmodel.DiaryAddViewModel
 import pl.edu.pja.kdudek.diaryapp.util.encodeForRoute
 import pl.edu.pja.kdudek.diaryapp.util.getGeoLocation
-import androidx.core.net.toUri
 
 @Composable
 
@@ -37,7 +37,7 @@ fun DiaryAddScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var currentLocation by remember { mutableStateOf<LatLng?>(null) }
-    var photoUri by remember { mutableStateOf<String?>(null) }
+    var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -55,10 +55,14 @@ fun DiaryAddScreen(
         currentLocation = getGeoLocation(context, permissionLauncher)
     }
 
-    LaunchedEffect(navController.currentBackStackEntry) {
-        navController.currentBackStackEntry?.savedStateHandle?.get<String>("photoUri")?.let { uri ->
-            photoUri = uri
-            navController.currentBackStackEntry?.savedStateHandle?.remove<String>("photoUri")
+    LaunchedEffect(navController) {
+        navController.currentBackStackEntryFlow.collect { entry ->
+            entry.savedStateHandle
+                .get<String>("photoUri")
+                ?.let { uri ->
+                    photoUri = uri
+                    entry.savedStateHandle.remove<String>("photoUri")
+                }
         }
     }
 

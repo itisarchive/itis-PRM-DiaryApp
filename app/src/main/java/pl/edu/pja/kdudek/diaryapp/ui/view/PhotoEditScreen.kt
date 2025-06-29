@@ -80,6 +80,11 @@ fun PhotoEditScreen(
             }
         }
 
+    LaunchedEffect(Unit) {
+        viewModel.reset()
+        initialUri?.let { viewModel.loadImage(context, it) }
+    }
+
     if (photoUri == null) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -124,6 +129,7 @@ fun PhotoEditScreen(
                                     photoUri?.let { uri ->
                                         viewModel.saveImage(context, uri) {
                                             onSave(uri)
+                                            viewModel.reset()
                                         }
                                     }
                                 }) {

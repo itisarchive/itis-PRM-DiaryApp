@@ -30,4 +30,8 @@
     <string name="pin_confirm">Potwierdź PIN</string>
     <string name="pin_unlocked">Odblokowano</string>
     <string name="pin_delete_desc">Usuń</string>
+    <string name="add_photo_desc">Dodaj zdjęcie</string>
+    <string name="photo_preview_desc">Preview zdjęcia</string>
+    <string name="geofence_channel_name">Geofencing pamiętnika</string>
+    <string name="geofence_notification">Jesteś w pobliżu miejsca swojej notatki</string>
 </resources>

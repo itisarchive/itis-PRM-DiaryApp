@@ -1,10 +1,14 @@
 package pl.edu.pja.kdudek.diaryapp
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -46,8 +50,12 @@ class MainActivity : ComponentActivity() {
     private val editViewModel: DiaryEditViewModel by viewModels()
     private val mapViewModel: DiaryMapViewModel by viewModels()
     private val photoEditViewModel: PhotoEditViewModel by viewModels()
+    private val locPermission = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { }
     private lateinit var navController: NavHostController
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -86,6 +94,12 @@ class MainActivity : ComponentActivity() {
                             PinLockScreen(
                                 viewModel = pinViewModel,
                                 onUnlock = {
+                                    locPermission.launch(
+                                        arrayOf(
+                                            Manifest.permission.ACCESS_FINE_LOCATION,
+                                            Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                                        )
+                                    )
                                     navController.navigate("/entries") {
                                         popUpTo("/login") { inclusive = true }
                                     }

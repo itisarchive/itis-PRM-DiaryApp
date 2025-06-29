@@ -13,12 +13,14 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import pl.edu.pja.kdudek.diaryapp.ui.model.Drawing
 import pl.edu.pja.kdudek.diaryapp.ui.state.PhotoEditState
@@ -26,14 +28,7 @@ import java.net.URL
 
 class PhotoEditViewModel : ViewModel() {
 
-    private val _state = MutableStateFlow<PhotoEditState>(
-        PhotoEditState.Data(
-            image = null,
-            drawings = emptyList(),
-            currentColor = Color.Red,
-            currentStrokeWidth = 5f
-        )
-    )
+    private val _state = MutableStateFlow<PhotoEditState>(emptyState())
     val state: StateFlow<PhotoEditState> = _state.asStateFlow()
 
     fun loadImage(context: Context, uri: Uri) {
@@ -43,14 +38,19 @@ class PhotoEditViewModel : ViewModel() {
             val bmp = withContext(Dispatchers.IO) {
                 when (uri.scheme) {
                     "http", "https" -> {
-                        URL(uri.toString()).openStream().use { input ->
-                            BitmapFactory.decodeStream(input)
+                        runCatching {
+                            val bytes = FirebaseStorage.getInstance()
+                                .getReferenceFromUrl(uri.toString())
+                                .getBytes(10 * 1024 * 1024)
+                                .await()
+                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                        }.getOrElse {
+                            URL(uri.toString()).openStream().use { BitmapFactory.decodeStream(it) }
                         }
                     }
-                    else -> {
-                        context.contentResolver.openInputStream(uri)?.use { input ->
-                            BitmapFactory.decodeStream(input)
-                        }
+
+                    else -> context.contentResolver.openInputStream(uri)?.use {
+                        BitmapFactory.decodeStream(it)
                     }
                 }
             }
@@ -127,5 +127,16 @@ class PhotoEditViewModel : ViewModel() {
             }
             onSaved()
         }
+    }
+
+    private fun emptyState() = PhotoEditState.Data(
+        image = null,
+        drawings = emptyList(),
+        currentColor = Color.Red,
+        currentStrokeWidth = 5f
+    )
+
+    fun reset() {
+        _state.value = emptyState()
     }
 }

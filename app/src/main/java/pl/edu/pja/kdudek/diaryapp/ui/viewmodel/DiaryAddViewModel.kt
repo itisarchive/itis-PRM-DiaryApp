@@ -12,12 +12,14 @@ import pl.edu.pja.kdudek.diaryapp.domain.model.DiaryEntry
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddMode.Idle
 import pl.edu.pja.kdudek.diaryapp.ui.state.DiaryAddState
+import pl.edu.pja.kdudek.diaryapp.util.GeofenceManager
 import pl.edu.pja.kdudek.diaryapp.util.LogHelper
 import javax.inject.Inject
 
 @HiltViewModel
 class DiaryAddViewModel @Inject constructor(
-    private val repository: DiaryRepository
+    private val repository: DiaryRepository,
+    private val geofenceManager: GeofenceManager
 ) : ViewModel() {
 
 
@@ -57,5 +59,6 @@ class DiaryAddViewModel @Inject constructor(
                 )
             }
         }
+        geofenceManager.refreshGeofences()
     }
 }
